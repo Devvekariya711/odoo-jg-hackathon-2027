@@ -13,6 +13,20 @@ A unified clinic workspace built on Odoo for pet owners, veterinarians, groomers
 
 > **Virtual-round submission:** the repository and demo video were submitted on 2 January 2027. Evaluation and selection are pending. The video shows the working application with synthetic clinic records; no real patient information is used.
 
+## Quick preview
+
+<table>
+  <tr>
+    <td width="74%"><a href="https://drive.google.com/file/d/11mcA-I41KjPlaZd_iCXdTlF23emau8rG/view?usp=sharing"><img src="docs/preview/dashboard-demo.png" alt="Actual PashuMitra manager dashboard with synthetic January 2027 clinic data" width="100%"></a></td>
+    <td width="26%"><a href="https://drive.google.com/file/d/11mcA-I41KjPlaZd_iCXdTlF23emau8rG/view?usp=sharing"><img src="docs/preview/owner-portal-mobile.png" alt="Actual mobile owner portal showing Chiku's health card and available appointment times" width="100%"></a></td>
+  </tr>
+  <tr><td><strong>Manager dashboard</strong> · live clinic totals, occupancy and invoices</td><td><strong>Mobile owner portal</strong> · health and bookings</td></tr>
+</table>
+
+**[▶ Click either screenshot to watch the full demo](https://drive.google.com/file/d/11mcA-I41KjPlaZd_iCXdTlF23emau8rG/view?usp=sharing)**
+
+*Actual application captures using synthetic demonstration data. Images open the video on Google Drive.*
+
 ## Why PashuMitra?
 
 A pet's history, staff availability, vaccination schedule and payments need to agree across the clinic. A disconnected workflow makes it easy to lose track of booster dates, double-book a groomer, reserve an occupied kennel or overlook an unpaid balance.
