@@ -1,4 +1,6 @@
-from odoo import Command
+from datetime import timedelta
+
+from odoo import Command, fields
 from odoo.exceptions import UserError
 from odoo.tests import TransactionCase, tagged
 
@@ -42,3 +44,54 @@ class TestBilling(TransactionCase):
         payment = register._create_payments()
         self.assertEqual(payment.clinic_channel, 'upi')
         self.assertEqual(payment.amount, bill.amount_total / 2)
+
+    def test_owner_to_dashboard(self):
+        owner = self.env['res.partner'].create({'name': 'Clinic flow', 'owner_stage': 'enquiry',
+                                                 'phone': '+91 90000 02222'})
+        pet = self.env['pashumitra.pet'].create({'name': 'Mango', 'owner_id': owner.id, 'species': 'dog'})
+        vet = self.env.ref('pashumitra_clinic.demo_staff_vet_ananya')
+        apt = self.env['pashumitra.appointment'].create({
+            'pet_id': pet.id, 'staff_id': vet.id, 'room_id': self.env.ref('pashumitra_clinic.demo_room_cr1').id,
+            'appointment_date': '2027-01-02 04:30:00'})
+        apt.action_confirm()
+        apt.action_done()
+        self.env['pashumitra.visit'].create(dict(pet_id=pet.id, appointment_id=apt.id, vet_id=vet.id,
+                                                 weight_kg=7, symptoms='Checkup', diagnosis='Healthy'))
+        owner.owner_stage = 'active'
+        self.assertTrue(owner.clinic_enquiry)
+        stay = self.env['pashumitra.stay'].create({
+            'pet_id': pet.id, 'arrival': '2027-01-02', 'departure': '2027-01-05',
+            'kennel_id': self.env.ref('pashumitra_clinic.dog1').id})
+        stay.action_in()
+        bill = self.env['account.move'].browse(stay.action_invoice()['res_id'])
+        bill.invoice_line_ids.tax_ids = self.env['account.tax'].search([
+            ('company_id', '=', self.env.company.id), ('type_tax_use', '=', 'sale')], limit=1)
+        bill.action_post()
+        for period in ('day', 'week', 'month'):
+            board = self.env['pashumitra.dashboard'].new({'period': period, 'as_of': bill.invoice_date})
+            self.assertGreaterEqual(board.revenue, bill.amount_untaxed)
+            self.assertIn('Boarding', board.report)
+            self.assertIn('Clinic flow', board.report)
+        self.assertIn('1/8 dogs', self.env['pashumitra.dashboard'].new({'as_of': stay.arrival}).occupancy)
+
+    def test_batch_expiry(self):
+        product = self.env['product.product'].create({
+            'name': 'Tracked supply', 'is_storable': True, 'tracking': 'lot',
+            'use_expiration_date': True, 'clinic_service': 'pharmacy', 'clinic_minimum': 1})
+        lot = self.env['stock.lot'].create({
+            'name': 'CLINIC-EXP', 'product_id': product.id,
+            'expiration_date': fields.Datetime.now() + timedelta(days=5)})
+        warehouse = self.env['stock.warehouse'].search([('company_id', '=', self.env.company.id)], limit=1)
+        self.env['stock.quant']._update_available_quantity(product, warehouse.lot_stock_id, 8, lot_id=lot)
+        product.product_tmpl_id._clinic_alerts()
+        self.assertTrue(any('CLINIC-EXP' in (a.note or '') for a in product.product_tmpl_id.activity_ids))
+        lot.expiration_date = fields.Datetime.now() - timedelta(days=1)
+        bill = self.env['account.move'].browse(
+            self.env.ref('pashumitra_clinic.demo_appointment_rocky_checkup').action_invoice()['res_id'])
+        bill.invoice_line_ids.write({'product_id': product.id, 'price_unit': 100})
+        bill.invoice_line_ids.tax_ids = self.env['account.tax'].search([
+            ('company_id', '=', self.env.company.id), ('type_tax_use', '=', 'sale')], limit=1)
+        with self.assertRaisesRegex(UserError, 'expired'), self.env.cr.savepoint():
+            bill.action_post()
+        self.assertEqual(product.qty_available, 8)
+        self.assertEqual(bill.state, 'draft')

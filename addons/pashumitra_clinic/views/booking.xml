@@ -15,6 +15,12 @@
     <template id="booking" name="Pet appointments">
         <t t-call="portal.portal_layout">
             <h2>Pet appointments</h2>
+            <details t-if="photos" class="my-2"><summary>Boarding updates</summary>
+                <figure t-foreach="photos" t-as="care" class="d-inline-block m-2">
+                    <img t-att-src="image_data_uri(care.photo)" class="img-fluid rounded" width="240" alt="Boarding update"/>
+                    <figcaption><span t-out="care.pet_id.name"/> · <span t-out="care.day"/></figcaption>
+                </figure>
+            </details>
             <details t-foreach="pets" t-as="animal" class="my-2 border rounded p-3">
                 <summary>Health card · <strong t-out="animal.name"/></summary>
                 <p>Allergies · <span t-out="animal.allergies or 'None recorded'"/></p>

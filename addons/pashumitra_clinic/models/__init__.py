@@ -7,3 +7,4 @@ from . import scheduling
 from . import medical
 from . import boarding
 from . import billing
+from . import dashboard

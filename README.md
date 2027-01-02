@@ -4,16 +4,21 @@
 
 [Contribution checklist](#contribution-checklist) · [Issues](https://github.com/Devvekariya711/odoo-jg-hackathon-2027/issues) · [Releases](https://github.com/Devvekariya711/odoo-jg-hackathon-2027/releases) · [Commit history](https://github.com/Devvekariya711/odoo-jg-hackathon-2027/commits/main/)
 
-## Submission status
+## Current prototype
 
-Stage 2 scheduling is ready for team review. See [verification and handoff](docs/ROADMAP.md). No demo video has been recorded or submitted yet.
+[Demo walkthrough](docs/DEMO.md) · [Verification log](docs/ROADMAP.md)
 
-| Milestone | Evidence to add | Status |
-| --- | --- | --- |
-| Problem selection | **PashuMitra Pet Care** (Ahmedabad, ~150 pet families/mo): replace WhatsApp/paper desk registers with one Odoo platform covering owners, pets, scheduling (20-min vet / 60-min grooming, 9 AM–8 PM, no double-booking, senior groomer for anxious/reactive dogs), medical/vaccine history, boarding kennels (8 dog / 4 cat), GST-split billing & stock expiry alerts, and owner KPIs. Acceptance criteria: persisted PostgreSQL ORM records, XML views, `ir.access` rules, and automated tests per stage. | Completed |
-| Working prototype | `addons/pashumitra_clinic/` (`depends`: `base`, `mail`, `contacts`, `portal`), `docker-compose.yml`, `config/odoo.conf`, `.env.example`, demo dataset (`--with-demo`), and Stage 1 tests (`tests/test_stage1_core.py`). | In Progress — Stage 2 in review |
-| Demo | One end-to-end example using sample data | Pending |
-| Submission | Final commit and permitted demo link | Pending |
+The module depends on Contacts, Mail, Portal, Invoicing, Inventory, product expiry and Indian localization. It includes owner and pet records, confirmed-slot protection, portal booking, health cards, vaccine due lists, boarding, native invoices, inventory movements and a manager dashboard. The walkthrough is ready for recording. No video or submission has been sent.
+
+### Configuration and limits
+
+- Set the clinic time zone to Asia/Kolkata. Draft appointments do not reserve slots. Use the leave interval for a planned absence and review existing bookings when availability changes.
+- Use the exact owner contact for portal access. The portal at `/my/clinic` shows upcoming visits, health records and recent boarding photos. The reminder jobs queue mail for owners with email addresses. Configure and test delivery separately.
+- Enter visits and vaccinations on the pet form. Mark an old booster complete when recording the next dose. Clinical visit rows require vet or manager access. Reception can see upcoming and overdue vaccinations.
+- Boarding uses checkout-exclusive dates. Check-in generates one checklist per night. Open the same invoice to register a partial payment and later clear the balance. Record the channel on each payment and select the matching journal. Payment labels do not initiate external transactions.
+- Configure the Indian company, currency, GST and exempt taxes before use. Set consultation and vaccination prices. Verify the product prices in INR. The package products describe their benefits. Annual Wellness applies a pharmacy discount at posting. Staff must verify included visits, shots and other package usage manually.
+- For direct clinic invoices, select a pet and classify every product on its Clinic tab. Posting dispatches pharmacy and food from the first warehouse for that company. Keep the sale independent of other delivery orders. Use credit notes and separate inventory returns for corrections. Daily manager activities cover low quantities and batches expiring within 14 days.
+- Managers need accounting access for reporting and inventory access for dispensing. The dashboard shows INR posted sales net of tax and credit notes, current open invoices, booked kennels on the selected date, and lifetime conversion of enquiry contacts to fully paid invoices. Shared contacts can appear across companies. Cash flow and tax returns belong in Accounting.
 
 ## Stage 1 Scope (`addons/pashumitra_clinic`)
 
@@ -24,10 +29,10 @@ Stage 2 scheduling is ready for team review. See [verification and handoff](docs
 - **`pashumitra.appointment`**: Persisted bookings (`APT/00001`, immutable for non-superuser edits), `pet_id`/`staff_id`/`room_id` (`check_company=True` + linked read-access check), derived stored `owner_id` (rejects manual desync), `service_type` (`consultation`/`vaccination`/`grooming`/`checkup`), `appointment_date` (year `< 9999`), `duration_minutes` (default 20 vet / 60 grooming via `default_get` & `service_type` changes, integer `1..1440`), computed `end_datetime`, enforced workflow (`draft → confirmed → done`, `draft/confirmed → cancelled → draft`; booking fields locked on `done`, `notes` remain editable for post-visit remarks), and chatter.
 
 ### Explicit Out-of-Scope
-- WhatsApp API/bot integration (manual source tag only; future reminders use Odoo mail/activities).
+- WhatsApp API/bot integration (manual source tag only; reminders use Odoo mail/activities).
 - Extra animations or unrelated standalone frontend.
 - Fake/mock dashboard data.
-- Medical records, boarding, billing, inventory and dashboard remain for later stages.
+
 
 ## Odoo 20.0 Compatibility Notes
 - Security uses `security/ir.access.csv` (loaded **last** in `__manifest__.py`) with raw dotted model names, split `res.partner` `c` + scoped `u` rules, and global multi-company restrictions (replaces legacy `ir.model.access.csv` and `ir.rule`).
@@ -58,11 +63,11 @@ Stage 2 scheduling is ready for team review. See [verification and handoff](docs
      --http-port=8070 -d pashumitra -u pashumitra_clinic --test-tags=/pashumitra_clinic \
      --log-level=test --stop-after-init
    ```
-5. Open `http://localhost:8069/web/login?db=pashumitra`, log in to `pashumitra`, and open **PashuMitra** → **Owners / Pets / Appointments / Configuration (Staff, Rooms & Bays)**.
+5. Restart with `docker compose restart odoo` after a module upgrade. Open `http://localhost:8069/web/login?db=pashumitra`, log in to `pashumitra`, and open **PashuMitra** → **Owners / Pets / Appointments / Configuration (Staff, Rooms & Bays)**.
 
 ## Contribution checklist
 
 1. Confirm the round’s rules before sharing materials publicly. Keep private judging links and credentials out of the repository.
 2. Describe the user action your change supports and the result a reviewer should see.
 3. For this hackathon round, completed stages are pushed directly to `main` (instead of separate PRs) with the exact verification commands and results recorded in the commit description. Include screenshots for UI changes when available.
-4. Update the table when the corresponding evidence is available.
+4. Update docs/ROADMAP.md with the verification results.

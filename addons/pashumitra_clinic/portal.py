@@ -51,8 +51,11 @@ class ClinicPortal(http.Controller):
                 except (IntegrityError, UserError):
                     pass
             error = True
+        photos = env['pashumitra.care'].sudo().search([
+            ('company_id', '=', env.company.id), ('pet_id', 'in', pets.ids),
+            ('photo', '!=', False)], order='day desc', limit=12)
         return request.render('pashumitra_clinic.booking', dict(
-            pets=pets, visits=visits, selected=selected, moving=moving, service=service,
+            photos=photos, pets=pets, visits=visits, selected=selected, moving=moving, service=service,
             day=day.isoformat(), slots=slots, error=error, ist=timedelta(hours=5, minutes=30)))
 
     @http.route('/my/clinic/certificate/<int:shot_id>', type='http', auth='user', methods=['GET'])
@@ -63,7 +66,6 @@ class ClinicPortal(http.Controller):
             ('company_id', '=', env.company.id)])
         if not shot or not shot.certificate:
             raise NotFound()
-        import base64
-        return request.make_response(base64.b64decode(shot.certificate), headers=[
+        return request.make_response(shot.certificate.content, headers=[
             ('Content-Type', 'application/octet-stream'), ('Cache-Control', 'private, no-store'),
             ('Content-Disposition', 'attachment; filename="vaccination-certificate"')])

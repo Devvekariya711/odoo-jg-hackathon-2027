@@ -8,6 +8,7 @@ from odoo.exceptions import ValidationError
 from odoo.tests import HttpCase, TransactionCase, tagged
 from odoo.tests.common import new_test_user
 from odoo.tools import mute_logger
+from odoo.tools.binary import BinaryBytes
 
 
 @tagged('post_install', '-at_install')
@@ -87,11 +88,21 @@ class TestClinicPortal(HttpCase):
         user = new_test_user(self.env, login='clinic_test', groups='base.group_portal')
         pet = self.env.ref('pashumitra_clinic.demo_pet_rocky')
         pet.owner_id = user.partner_id
+        stay = self.env['pashumitra.stay'].create(dict(
+            pet_id=pet.id, arrival='2027-02-05', departure='2027-02-06',
+            kennel_id=self.env.ref('pashumitra_clinic.dog1').id))
+        stay.action_in()
+        stay.care_ids.photo = self.env.company.logo
+        shot = self.env.ref('pashumitra_clinic.rocky_shot')
+        shot.certificate = BinaryBytes(b'cert')
         self.authenticate(user.login, user.login)
         day = (fields.Datetime.now().date() + timedelta(days=14)).isoformat()
         response = self.url_open('/my/clinic', params={'day': day})
         self.assertEqual(response.status_code, 200)
         page = html.fromstring(response.content)
+        self.assertIn("Boarding updates", response.text)
+        self.assertIn("Health card", response.text)
+        self.assertEqual(self.url_open(f"/my/clinic/certificate/{shot.id}").content, b"cert")
         self.assertIn('09:00', page.xpath('//button[@name="slot"]/@value'))
         data = {'csrf_token': page.xpath('//input[@name="csrf_token"]/@value')[0],
                 'pet': pet.id, 'day': day, 'slot': '09:00'}

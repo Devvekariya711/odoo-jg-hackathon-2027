@@ -1,0 +1,28 @@
+<odoo>
+    <record id="clinic_dashboard_form" model="ir.ui.view">
+        <field name="name">pashumitra.dashboard.form</field><field name="model">pashumitra.dashboard</field>
+        <field name="arch" type="xml">
+            <form string="Clinic dashboard" create="0" delete="0">
+                <sheet>
+                    <h1>Clinic dashboard</h1>
+                    <group>
+                        <field name="period" widget="radio" options="{'horizontal': True}"/>
+                        <field name="as_of"/>
+                    </group>
+                    <group><group>
+                        <field name="revenue"/><field name="outstanding"/>
+                    </group><group>
+                        <field name="occupancy"/><field name="conversion"/>
+                    </group></group>
+                    <field name="report" nolabel="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="dashboard_action" model="ir.actions.act_window">
+        <field name="name">Clinic dashboard</field><field name="res_model">pashumitra.dashboard</field>
+        <field name="view_mode">form</field><field name="target">current</field>
+    </record>
+    <menuitem id="dashboard_menu" name="Dashboard" parent="menu_pashumitra_root" sequence="70"
+              action="dashboard_action" groups="group_pashumitra_manager"/>
+</odoo>
