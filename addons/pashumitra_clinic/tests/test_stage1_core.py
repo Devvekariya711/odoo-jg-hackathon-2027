@@ -426,6 +426,7 @@ class TestPashumitraStage1Core(TransactionCase):
 
         groom.action_reset_draft()
         self.assertEqual(groom.state, 'draft')
+        groom.appointment_date = consult.end_datetime
         groom.action_confirm()
         groom.action_cancel()
         self.assertEqual(groom.state, 'cancelled')

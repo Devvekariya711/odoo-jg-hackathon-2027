@@ -36,6 +36,8 @@
                             <field name="is_senior"/>
                             <field name="specialization"/>
                             <field name="is_available"/>
+                            <field name="leave_start"/>
+                            <field name="leave_end"/>
                         </group>
                         <group>
                             <field name="phone" widget="phone"/>

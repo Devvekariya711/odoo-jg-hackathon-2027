@@ -6,12 +6,12 @@
 
 ## Submission status
 
-Stage 1 (`pashumitra_clinic`) is implemented and verified locally with Docker Compose, demo data, and automated `TransactionCase` tests. No demo video has been recorded or submitted yet.
+Stage 2 scheduling is ready for team review. See [verification and handoff](docs/ROADMAP.md). No demo video has been recorded or submitted yet.
 
 | Milestone | Evidence to add | Status |
 | --- | --- | --- |
 | Problem selection | **PashuMitra Pet Care** (Ahmedabad, ~150 pet families/mo): replace WhatsApp/paper desk registers with one Odoo platform covering owners, pets, scheduling (20-min vet / 60-min grooming, 9 AM–8 PM, no double-booking, senior groomer for anxious/reactive dogs), medical/vaccine history, boarding kennels (8 dog / 4 cat), GST-split billing & stock expiry alerts, and owner KPIs. Acceptance criteria: persisted PostgreSQL ORM records, XML views, `ir.access` rules, and automated tests per stage. | Completed |
-| Working prototype | `addons/pashumitra_clinic/` (`depends`: `base`, `mail`, `contacts`), `docker-compose.yml`, `config/odoo.conf`, `.env.example`, demo dataset (`--with-demo`), and Stage 1 tests (`tests/test_stage1_core.py`). | In Progress — Stage 1 implemented & verified locally |
+| Working prototype | `addons/pashumitra_clinic/` (`depends`: `base`, `mail`, `contacts`, `portal`), `docker-compose.yml`, `config/odoo.conf`, `.env.example`, demo dataset (`--with-demo`), and Stage 1 tests (`tests/test_stage1_core.py`). | In Progress — Stage 2 in review |
 | Demo | One end-to-end example using sample data | Pending |
 | Submission | Final commit and permitted demo link | Pending |
 
@@ -27,7 +27,7 @@ Stage 1 (`pashumitra_clinic`) is implemented and verified locally with Docker Co
 - WhatsApp API/bot integration (manual source tag only; future reminders use Odoo mail/activities).
 - Extra animations or unrelated standalone frontend.
 - Fake/mock dashboard data.
-- Stage 2+ logic (double-booking lock, 9 AM–8 PM enforcement, reactive-dog senior-groomer validation, reminder crons, medical/vaccine records, kennels/boarding, GST invoicing, stock/expiry alerts, owner dashboard) is intentionally deferred to subsequent stages.
+- Medical records, boarding, billing, inventory and dashboard remain for later stages.
 
 ## Odoo 20.0 Compatibility Notes
 - Security uses `security/ir.access.csv` (loaded **last** in `__manifest__.py`) with raw dotted model names, split `res.partner` `c` + scoped `u` rules, and global multi-company restrictions (replaces legacy `ir.model.access.csv` and `ir.rule`).
@@ -51,7 +51,7 @@ Stage 1 (`pashumitra_clinic`) is implemented and verified locally with Docker Co
      --db_host=db --db_port=5432 --db_user=odoo --db_password=odoo_local_dev \
      -d pashumitra -i pashumitra_clinic --with-demo --stop-after-init
    ```
-4. Run Stage 1 automated tests (using alternate `--http-port=8070` so the running server on `8069` does not conflict):
+4. Run the module tests (using alternate `--http-port=8070` so the running server on `8069` does not conflict):
    ```bash
    docker compose exec -T odoo odoo \
      --db_host=db --db_port=5432 --db_user=odoo --db_password=odoo_local_dev \

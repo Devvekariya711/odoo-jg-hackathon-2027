@@ -52,6 +52,8 @@
                             <field name="pet_id" readonly="state in ('done', 'cancelled')"/>
                             <field name="owner_id"/>
                             <field name="owner_phone" class="o_force_ltr"/>
+                            <field name="emergency" readonly="state in ('done', 'cancelled')"/>
+                            <div colspan="2">Clinic hours 09:00–20:00 IST. Drafts do not reserve slots. Confirm emergency visits with an available vet.</div>
                             <field name="reason" readonly="state in ('done', 'cancelled')"
                                 placeholder="e.g. Annual rabies booster"/>
                         </group>

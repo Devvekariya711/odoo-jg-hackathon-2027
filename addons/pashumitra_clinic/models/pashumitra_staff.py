@@ -43,3 +43,11 @@ class PashumitraStaff(models.Model):
         default=lambda self: self.env.company,
         index=True,
     )
+
+    leave_start = fields.Datetime(string='Unavailable from')
+    leave_end = fields.Datetime(string='Unavailable until')
+    _leave_period = models.Constraint(
+        'CHECK ((leave_start IS NULL AND leave_end IS NULL) OR '
+        '(leave_start IS NOT NULL AND leave_end IS NOT NULL AND leave_start < leave_end))',
+        'Enter both leave dates with the end after the start.',
+    )

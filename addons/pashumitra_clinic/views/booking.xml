@@ -1,0 +1,55 @@
+<odoo>
+    <record id="clinic_reminders" model="ir.cron">
+        <field name="name">PashuMitra day-before reminders</field>
+        <field name="model_id" ref="model_pashumitra_appointment"/>
+        <field name="state">code</field>
+        <field name="code">model._queue_reminders()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">hours</field>
+    </record>
+    <template id="clinic_link" inherit_id="portal.portal_my_home">
+        <xpath expr="//div[@id='oe_structure_portal_my_home_1']" position="after">
+            <a class="btn btn-primary" href="/my/clinic">Manage pet appointments</a>
+        </xpath>
+    </template>
+    <template id="booking" name="Pet appointments">
+        <t t-call="portal.portal_layout">
+            <h2>Pet appointments</h2>
+            <p>Ahmedabad · All times in IST</p>
+            <p t-foreach="visits" t-as="visit">
+                <strong t-out="visit.pet_id.name"/> · <span t-out="visit.service_type"/>
+                <span t-out="(visit.appointment_date + ist).strftime('%d %b %Y %H:%M')"/>
+                <a t-attf-href="/my/clinic?move={{visit.id}}">Reschedule</a>
+            </p>
+            <p t-if="not pets">Contact reception to link your pet to this account.</p>
+            <t t-if="pets">
+                <h3 t-if="moving">Move <span t-out="moving.name"/> · <a href="/my/clinic">Cancel change</a></h3>
+                <form method="get" action="/my/clinic" class="d-flex flex-wrap gap-2 my-3">
+                    <input type="hidden" name="move" t-att-value="moving.id or ''"/>
+                    <t t-if="not moving">
+                        <select name="pet" aria-label="Pet">
+                            <option t-foreach="pets" t-as="p" t-att-value="p.id" t-att-selected="p == selected" t-out="p.name"/>
+                        </select>
+                        <select name="service" aria-label="Visit type">
+                            <option value="consultation">Consultation · 20 min</option>
+                            <option value="grooming" t-att-selected="service == 'grooming'">Grooming · 60 min</option>
+                        </select>
+                    </t>
+                    <input type="date" name="day" t-att-value="day" required="required" aria-label="Date"/>
+                    <button class="btn btn-secondary">Find times</button>
+                </form>
+                <p t-if="error" class="alert alert-warning">Booking unsuccessful. Refresh availability and try again.</p>
+                <p t-if="not slots">No free slots. Choose another day.</p>
+                <form t-if="slots" method="post" action="/my/clinic">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="move" t-att-value="moving.id or ''"/>
+                    <input type="hidden" name="pet" t-att-value="selected.id"/>
+                    <input type="hidden" name="service" t-att-value="service"/>
+                    <input type="hidden" name="day" t-att-value="day"/>
+                    <p>Choose a time to confirm <strong t-out="selected.name"/> · <span t-out="service"/> · <span t-out="day"/></p>
+                    <button t-foreach="slots" t-as="time" name="slot" t-att-value="time" class="btn btn-outline-primary m-1" t-out="time"/>
+                </form>
+            </t>
+        </t>
+    </template>
+</odoo>
