@@ -9,21 +9,21 @@ A unified clinic workspace built on Odoo for pet owners, veterinarians, groomers
 ![Module](https://img.shields.io/badge/Addon-pashumitra__clinic-00897B?style=flat-square)
 ![Verification](https://img.shields.io/badge/Final%20suite-24%20tests%2C%200%20failures-2E7D32?style=flat-square)
 
-**[▶ Watch the submitted 4:29 demo](https://drive.google.com/file/d/11mcA-I41KjPlaZd_iCXdTlF23emau8rG/view?usp=sharing)** · [Demo runbook](docs/DEMO.md) · [Verification & limitations](docs/ROADMAP.md) · [Commit history](https://github.com/Devvekariya711/odoo-jg-hackathon-2027/commits/main/)
+**[▶ Watch the final 3:18 submitted demo](https://drive.google.com/file/d/1XGYZjZTYHW7gmcUyHXd368MyR9EJjyaz/view?usp=sharing)** · [Demo runbook](docs/DEMO.md) · [Verification & limitations](docs/ROADMAP.md) · [Commit history](https://github.com/Devvekariya711/odoo-jg-hackathon-2027/commits/main/)
 
-> **Virtual-round submission:** the repository and demo video were submitted on 2 January 2027. Evaluation and selection are pending. The video shows the working application with synthetic clinic records; no real patient information is used.
+> **Virtual-round submission:** the repository and final animated demo were submitted on 2 January 2027. Q&A Round 2 is completed; evaluation and selection are pending. The video shows the working application with synthetic clinic records; no real patient information is used.
 
 ## Quick preview
 
 <table>
   <tr>
-    <td width="74%"><a href="https://drive.google.com/file/d/11mcA-I41KjPlaZd_iCXdTlF23emau8rG/view?usp=sharing"><img src="docs/preview/dashboard-demo.png" alt="Actual PashuMitra manager dashboard with synthetic January 2027 clinic data" width="100%"></a></td>
-    <td width="26%"><a href="https://drive.google.com/file/d/11mcA-I41KjPlaZd_iCXdTlF23emau8rG/view?usp=sharing"><img src="docs/preview/owner-portal-mobile.png" alt="Actual mobile owner portal showing Chiku's health card and available appointment times" width="100%"></a></td>
+    <td width="74%"><a href="https://drive.google.com/file/d/1XGYZjZTYHW7gmcUyHXd368MyR9EJjyaz/view?usp=sharing"><img src="docs/preview/dashboard-demo.png" alt="Actual PashuMitra manager dashboard with synthetic January 2027 clinic data" width="100%"></a></td>
+    <td width="26%"><a href="https://drive.google.com/file/d/1XGYZjZTYHW7gmcUyHXd368MyR9EJjyaz/view?usp=sharing"><img src="docs/preview/owner-portal-mobile.png" alt="Actual mobile owner portal showing Chiku's health card and available appointment times" width="100%"></a></td>
   </tr>
   <tr><td><strong>Manager dashboard</strong> · live clinic totals, occupancy and invoices</td><td><strong>Mobile owner portal</strong> · health and bookings</td></tr>
 </table>
 
-**[▶ Click either screenshot to watch the full demo](https://drive.google.com/file/d/11mcA-I41KjPlaZd_iCXdTlF23emau8rG/view?usp=sharing)**
+**[▶ Click either screenshot to watch the full demo](https://drive.google.com/file/d/1XGYZjZTYHW7gmcUyHXd368MyR9EJjyaz/view?usp=sharing)**
 
 *Actual application captures using synthetic demonstration data. Images open the video on Google Drive.*
 
@@ -52,7 +52,8 @@ The captured walkthrough demonstrates actual Odoo records and validation message
 
 | Evidence | Link |
 | --- | --- |
-| Narrated application walkthrough | [Watch the submitted video](https://drive.google.com/file/d/11mcA-I41KjPlaZd_iCXdTlF23emau8rG/view?usp=sharing) |
+| Narrated application walkthrough | [Watch the submitted video](https://drive.google.com/file/d/1XGYZjZTYHW7gmcUyHXd368MyR9EJjyaz/view?usp=sharing) |
+| Extended initial walkthrough | [Watch the earlier 4:29 demo](https://drive.google.com/file/d/11mcA-I41KjPlaZd_iCXdTlF23emau8rG/view?usp=sharing) |
 | Original screen capture | [Raw HD recording](https://github.com/Devvekariya711/odoo-jg-hackathon-2027/raw/refs/heads/demo-evidence/PashuMitra-Real-Demo-Raw.mp4) |
 | Eleven desktop/mobile screenshots | [Download screenshot collection](https://github.com/Devvekariya711/odoo-jg-hackathon-2027/raw/refs/heads/demo-evidence/PashuMitra-Evidence.zip) |
 
