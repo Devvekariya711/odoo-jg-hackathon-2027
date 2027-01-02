@@ -117,3 +117,8 @@ class TestClinicPortal(HttpCase):
         self.assertEqual(str(visit.appointment_date), day + ' 04:30:00')
         other = self.env.ref('pashumitra_clinic.demo_pet_bruno')
         self.assertEqual(self.url_open('/my/clinic', data=dict(data, pet=other.id)).status_code, 400)
+        outsider = new_test_user(self.env, login='clinic_other_owner', groups='base.group_portal')
+        self.authenticate(outsider.login, outsider.login)
+        self.assertEqual(self.url_open(f'/my/clinic/certificate/{shot.id}').status_code, 404)
+        self.assertEqual(self.url_open('/my/clinic', params={'move': visit.id}).status_code, 404)
+        self.assertNotIn('Boarding updates', self.url_open('/my/clinic').text)

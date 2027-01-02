@@ -5,7 +5,7 @@
         <field name="inherit_id" ref="view_pashumitra_pet_form"/>
         <field name="arch" type="xml">
             <notebook position="inside">
-                <page string="Visit history" groups="group_pashumitra_vet">
+                <page string="Visit history" groups="pashumitra_clinic.group_pashumitra_vet">
                     <field name="visit_ids">
                         <list>
                             <field name="visit_date"/><field name="vet_id"/><field name="weight_kg"/>

@@ -24,3 +24,27 @@ class TestMedical(TransactionCase):
         count = self.env['mail.mail'].search_count([])
         shot._notify_due()
         self.assertEqual(count, self.env['mail.mail'].search_count([]))
+
+    def test_front_desk_limits(self):
+        user = new_test_user(self.env, login='reception_scope', groups='pashumitra_clinic.group_pashumitra_user')
+        for model in ('pashumitra.dashboard', 'pashumitra.benefit', 'pashumitra.visit'):
+            with self.assertRaises(AccessError):
+                self.env[model].with_user(user).check_access('read')
+        with self.assertRaises(AccessError):
+            self.env.ref('pashumitra_clinic.rocky_shot').with_user(user).write({'completed': True})
+
+    def test_clinic_fields_by_role(self):
+        def form(model, user, xml_id):
+            return self.env[model].with_user(user).get_view(self.env.ref(xml_id).id, 'form')['arch']
+
+        admin = self.env.ref('base.user_admin')
+        staff = new_test_user(self.env, login='desk_form', groups='pashumitra_clinic.group_pashumitra_user')
+        pet_view = 'pashumitra_clinic.view_pashumitra_pet_form'
+        self.assertIn('name="visit_ids"', form('pashumitra.pet', admin, pet_view))
+        self.assertNotIn('name="visit_ids"', form('pashumitra.pet', staff, pet_view))
+        bill = form('account.move', admin, 'account.view_move_form')
+        self.assertIn('name="clinic_pet_id"', bill)
+        self.assertIn('name="clinic_service"', bill)
+        self.assertIn('name="clinic_channel"', form(
+            'account.payment.register', admin, 'account.view_account_payment_register_form'))
+        self.assertIn('name="clinic_channel"', form('account.payment', admin, 'account.view_account_payment_form'))
