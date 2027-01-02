@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_pashumitra" model="ir.ui.view">
+        <field name="name">res.partner.form.pashumitra</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_pets" type="object"
+                    class="oe_stat_button" icon="pets"
+                    groups="pashumitra_clinic.group_pashumitra_user"
+                    invisible="not is_pet_owner and pet_count == 0">
+                    <field name="pet_count" widget="statinfo" string="Pets"/>
+                </button>
+            </xpath>
+            <xpath expr="//notebook" position="inside">
+                <page string="Pets &amp; Clinic Info" name="pashumitra_pets"
+                    groups="pashumitra_clinic.group_pashumitra_user">
+                    <group>
+                        <group string="Pet Parent Details">
+                            <field name="is_pet_owner"/>
+                            <field name="owner_stage"/>
+                            <field name="lead_source"/>
+                        </group>
+                        <group string="Emergency Contact">
+                            <field name="emergency_contact_name"/>
+                            <field name="emergency_contact_phone" widget="phone"/>
+                        </group>
+                    </group>
+                    <field name="pet_ids" context="{'default_owner_id': id}">
+                        <list>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="species"/>
+                            <field name="breed"/>
+                            <field name="age_display"/>
+                            <field name="weight_kg"/>
+                            <field name="temperament" widget="badge"
+                                decoration-success="temperament == 'calm'"
+                                decoration-info="temperament == 'shy'"
+                                decoration-warning="temperament == 'anxious'"
+                                decoration-danger="temperament == 'reactive'"/>
+                        </list>
+                    </field>
+                </page>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_partner_list_pashumitra" model="ir.ui.view">
+        <field name="name">res.partner.list.pashumitra</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='phone']" position="after">
+                <field name="is_pet_owner" groups="pashumitra_clinic.group_pashumitra_user" optional="hide"/>
+                <field name="owner_stage" groups="pashumitra_clinic.group_pashumitra_user" optional="hide"/>
+                <field name="pet_count" groups="pashumitra_clinic.group_pashumitra_user" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_res_partner_filter_pashumitra" model="ir.ui.view">
+        <field name="name">res.partner.search.pashumitra</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_res_partner_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='filter_vat_set']" position="after">
+                <separator groups="pashumitra_clinic.group_pashumitra_user"/>
+                <filter string="Pet Owners" name="filter_pet_owner"
+                    groups="pashumitra_clinic.group_pashumitra_user"
+                    domain="[('is_pet_owner', '=', True)]"/>
+                <filter string="Enquiry Stage" name="filter_owner_enquiry"
+                    groups="pashumitra_clinic.group_pashumitra_user"
+                    domain="[('owner_stage', '=', 'enquiry')]"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_pashumitra_owners" model="ir.actions.act_window">
+        <field name="name">Pet Owners</field>
+        <field name="res_model">res.partner</field>
+        <field name="view_mode">list,kanban,form</field>
+        <field name="search_view_id" ref="base.view_res_partner_filter"/>
+        <field name="domain">[('is_pet_owner', '=', True)]</field>
+        <field name="context">{'default_is_pet_owner': True, 'default_owner_stage': 'active'}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register the first pet owner
+            </p>
+            <p>
+                Record each family once and link one or more pets directly under their contact profile.
+            </p>
+        </field>
+    </record>
+</odoo>

@@ -1,0 +1,22 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Odoo runtime & local data
+filestore/
+pgdata/
+odoo-data/
+*.log
+
+# OS / Editor
+.DS_Store
+*.swp
+*.swo
+*~

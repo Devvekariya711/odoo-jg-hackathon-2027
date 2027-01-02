@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_pashumitra_root"
+        name="PashuMitra"
+        sequence="10"
+        groups="group_pashumitra_user"/>
+
+    <menuitem id="menu_pashumitra_owners"
+        name="Owners"
+        parent="menu_pashumitra_root"
+        action="action_pashumitra_owners"
+        sequence="10"/>
+
+    <menuitem id="menu_pashumitra_pets"
+        name="Pets"
+        parent="menu_pashumitra_root"
+        action="action_pashumitra_pets"
+        sequence="20"/>
+
+    <menuitem id="menu_pashumitra_appointments"
+        name="Appointments"
+        parent="menu_pashumitra_root"
+        action="action_pashumitra_appointments"
+        sequence="30"/>
+
+    <menuitem id="menu_pashumitra_configuration"
+        name="Configuration"
+        parent="menu_pashumitra_root"
+        sequence="90"
+        groups="group_pashumitra_user"/>
+
+    <menuitem id="menu_pashumitra_staff"
+        name="Staff"
+        parent="menu_pashumitra_configuration"
+        action="action_pashumitra_staff"
+        sequence="10"/>
+
+    <menuitem id="menu_pashumitra_rooms"
+        name="Rooms &amp; Bays"
+        parent="menu_pashumitra_configuration"
+        action="action_pashumitra_rooms"
+        sequence="20"/>
+</odoo>

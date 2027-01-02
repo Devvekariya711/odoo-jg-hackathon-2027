@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="seq_pashumitra_pet" model="ir.sequence">
+        <field name="name">PashuMitra Pet Code</field>
+        <field name="code">pashumitra.pet</field>
+        <field name="prefix">PET/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="seq_pashumitra_appointment" model="ir.sequence">
+        <field name="name">PashuMitra Appointment Reference</field>
+        <field name="code">pashumitra.appointment</field>
+        <field name="prefix">APT/</field>
+        <field name="padding">5</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>

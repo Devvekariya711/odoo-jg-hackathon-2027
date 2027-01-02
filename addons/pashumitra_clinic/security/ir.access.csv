@@ -1,0 +1,19 @@
+id,name,model_id,group_id/id,operation,domain
+access_res_partner_pashumitra_user_create,PashuMitra Staff Partner Create,res.partner,group_pashumitra_user,c,
+access_res_partner_pashumitra_user_write,PashuMitra Staff Partner Update,res.partner,group_pashumitra_user,u,"[('partner_share', '=', True), ('ref_company_ids', '=', False)]"
+access_pashumitra_pet_user,PashuMitra Pet Staff Access,pashumitra.pet,group_pashumitra_user,cru,
+access_pashumitra_pet_vet,PashuMitra Pet Vet Access,pashumitra.pet,group_pashumitra_vet,cru,
+access_pashumitra_pet_manager,PashuMitra Pet Manager Access,pashumitra.pet,group_pashumitra_manager,crud,
+access_pashumitra_pet_company_rule,PashuMitra Pet Multi-Company,pashumitra.pet,,crud,"[('company_id', 'in', company_ids)]"
+access_pashumitra_staff_user,PashuMitra Staff Read Access,pashumitra.staff,group_pashumitra_user,r,
+access_pashumitra_staff_vet,PashuMitra Staff Vet Read Access,pashumitra.staff,group_pashumitra_vet,r,
+access_pashumitra_staff_manager,PashuMitra Staff Manager Access,pashumitra.staff,group_pashumitra_manager,crud,
+access_pashumitra_staff_company_rule,PashuMitra Staff Multi-Company,pashumitra.staff,,crud,"[('company_id', 'in', company_ids)]"
+access_pashumitra_room_user,PashuMitra Room Staff Read Access,pashumitra.room,group_pashumitra_user,r,
+access_pashumitra_room_vet,PashuMitra Room Vet Read Access,pashumitra.room,group_pashumitra_vet,r,
+access_pashumitra_room_manager,PashuMitra Room Manager Access,pashumitra.room,group_pashumitra_manager,crud,
+access_pashumitra_room_company_rule,PashuMitra Room Multi-Company,pashumitra.room,,crud,"[('company_id', 'in', company_ids)]"
+access_pashumitra_appointment_user,PashuMitra Appointment Staff Access,pashumitra.appointment,group_pashumitra_user,cru,
+access_pashumitra_appointment_vet,PashuMitra Appointment Vet Access,pashumitra.appointment,group_pashumitra_vet,cru,
+access_pashumitra_appointment_manager,PashuMitra Appointment Manager Access,pashumitra.appointment,group_pashumitra_manager,crud,
+access_pashumitra_appointment_company_rule,PashuMitra Appointment Multi-Company,pashumitra.appointment,,crud,"[('company_id', 'in', company_ids)]"

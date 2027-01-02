@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <!-- Clinic Staff: 3 Veterinarians -->
+        <record id="demo_staff_vet_ananya" model="pashumitra.staff">
+            <field name="name">Dr. Ananya Shah</field>
+            <field name="role">vet</field>
+            <field name="is_senior" eval="True"/>
+            <field name="specialization">Small Animal Medicine &amp; Vaccination</field>
+            <field name="phone">+91 98250 11001</field>
+            <field name="email">ananya.shah@pashumitra.example</field>
+        </record>
+        <record id="demo_staff_vet_rohan" model="pashumitra.staff">
+            <field name="name">Dr. Rohan Mehta</field>
+            <field name="role">vet</field>
+            <field name="is_senior" eval="False"/>
+            <field name="specialization">General Consultation &amp; Surgery</field>
+            <field name="phone">+91 98250 11002</field>
+            <field name="email">rohan.mehta@pashumitra.example</field>
+        </record>
+        <record id="demo_staff_vet_priya" model="pashumitra.staff">
+            <field name="name">Dr. Priya Nair</field>
+            <field name="role">vet</field>
+            <field name="is_senior" eval="False"/>
+            <field name="specialization">Preventive Care &amp; Nutrition</field>
+            <field name="phone">+91 98250 11003</field>
+            <field name="email">priya.nair@pashumitra.example</field>
+        </record>
+
+        <!-- Clinic Staff: 4 Groomers (including 1 Senior Groomer) -->
+        <record id="demo_staff_groomer_karan" model="pashumitra.staff">
+            <field name="name">Karan Desai</field>
+            <field name="role">groomer</field>
+            <field name="is_senior" eval="True"/>
+            <field name="specialization">Senior Groomer (Anxious &amp; Reactive Dogs)</field>
+            <field name="phone">+91 98250 12001</field>
+        </record>
+        <record id="demo_staff_groomer_neha" model="pashumitra.staff">
+            <field name="name">Neha Patel</field>
+            <field name="role">groomer</field>
+            <field name="is_senior" eval="False"/>
+            <field name="specialization">Breed Styling &amp; Coat Care</field>
+            <field name="phone">+91 98250 12002</field>
+        </record>
+        <record id="demo_staff_groomer_amit" model="pashumitra.staff">
+            <field name="name">Amit Joshi</field>
+            <field name="role">groomer</field>
+            <field name="is_senior" eval="False"/>
+            <field name="specialization">Bath &amp; Puppy Grooming</field>
+            <field name="phone">+91 98250 12003</field>
+        </record>
+        <record id="demo_staff_groomer_riya" model="pashumitra.staff">
+            <field name="name">Riya Parmar</field>
+            <field name="role">groomer</field>
+            <field name="is_senior" eval="False"/>
+            <field name="specialization">Cat &amp; Gentle Grooming</field>
+            <field name="phone">+91 98250 12004</field>
+        </record>
+
+        <!-- Clinic Rooms: 2 Consultation Rooms + 1 Grooming Bay -->
+        <record id="demo_room_cr1" model="pashumitra.room">
+            <field name="name">Consultation Room 1</field>
+            <field name="code">CR-1</field>
+            <field name="room_type">consultation</field>
+            <field name="enforce_exclusive_room" eval="True"/>
+        </record>
+        <record id="demo_room_cr2" model="pashumitra.room">
+            <field name="name">Consultation Room 2</field>
+            <field name="code">CR-2</field>
+            <field name="room_type">consultation</field>
+            <field name="enforce_exclusive_room" eval="True"/>
+        </record>
+        <record id="demo_room_gb1" model="pashumitra.room">
+            <field name="name">Grooming Bay 1</field>
+            <field name="code">GB-1</field>
+            <field name="room_type">grooming</field>
+            <field name="enforce_exclusive_room" eval="True"/>
+        </record>
+
+        <!-- 3 Ahmedabad Pet Owners -->
+        <record id="demo_owner_patel_family" model="res.partner">
+            <field name="name">Meera &amp; Kabir Patel</field>
+            <field name="phone">+91 98251 30001</field>
+            <field name="email">meera.patel@pashumitra.example</field>
+            <field name="street">14 Sindhu Bhavan Road, Bodakdev</field>
+            <field name="city">Ahmedabad</field>
+            <field name="zip">380054</field>
+            <field name="state_id" ref="base.state_in_gj"/>
+            <field name="country_id" ref="base.in"/>
+            <field name="is_pet_owner" eval="True"/>
+            <field name="owner_stage">active</field>
+            <field name="lead_source">walkin</field>
+            <field name="emergency_contact_name">Kabir Patel</field>
+            <field name="emergency_contact_phone">+91 98251 30002</field>
+        </record>
+        <record id="demo_owner_aarav" model="res.partner">
+            <field name="name">Aarav Desai</field>
+            <field name="phone">+91 98251 30003</field>
+            <field name="email">aarav.desai@pashumitra.example</field>
+            <field name="street">8 University Road, Navrangpura</field>
+            <field name="city">Ahmedabad</field>
+            <field name="zip">380009</field>
+            <field name="state_id" ref="base.state_in_gj"/>
+            <field name="country_id" ref="base.in"/>
+            <field name="is_pet_owner" eval="True"/>
+            <field name="owner_stage">enquiry</field>
+            <field name="lead_source">call</field>
+            <field name="emergency_contact_name">Nilesh Desai</field>
+            <field name="emergency_contact_phone">+91 98251 30004</field>
+        </record>
+        <record id="demo_owner_sonal" model="res.partner">
+            <field name="name">Sonal Joshi</field>
+            <field name="phone">+91 98251 30005</field>
+            <field name="email">sonal.joshi@pashumitra.example</field>
+            <field name="street">22 Prahlad Nagar Garden Road</field>
+            <field name="city">Ahmedabad</field>
+            <field name="zip">380015</field>
+            <field name="state_id" ref="base.state_in_gj"/>
+            <field name="country_id" ref="base.in"/>
+            <field name="is_pet_owner" eval="True"/>
+            <field name="owner_stage">active</field>
+            <field name="lead_source">whatsapp</field>
+            <field name="emergency_contact_name">Vivek Joshi</field>
+            <field name="emergency_contact_phone">+91 98251 30006</field>
+        </record>
+
+        <!-- 5 Pets (2 Golden Retrievers linked to 1 owner, 1 indie puppy, 1 reactive dog, 1 anxious cat) -->
+        <record id="demo_pet_bruno" model="pashumitra.pet">
+            <field name="name">Bruno</field>
+            <field name="owner_id" ref="demo_owner_patel_family"/>
+            <field name="species">dog</field>
+            <field name="breed">Golden Retriever</field>
+            <field name="gender">male</field>
+            <field name="is_neutered" eval="True"/>
+            <field name="date_of_birth">2023-06-15</field>
+            <field name="color">Golden</field>
+            <field name="weight_kg">29.5</field>
+            <field name="microchip_no">IND-AMD-000101</field>
+            <field name="temperament">calm</field>
+            <field name="allergies">Chicken protein sensitivity</field>
+            <field name="feeding_notes">2 cups salmon kibble twice daily</field>
+        </record>
+        <record id="demo_pet_daisy" model="pashumitra.pet">
+            <field name="name">Daisy</field>
+            <field name="owner_id" ref="demo_owner_patel_family"/>
+            <field name="species">dog</field>
+            <field name="breed">Golden Retriever</field>
+            <field name="gender">female</field>
+            <field name="is_neutered" eval="True"/>
+            <field name="date_of_birth">2024-03-10</field>
+            <field name="color">Light Cream</field>
+            <field name="weight_kg">24.0</field>
+            <field name="microchip_no">IND-AMD-000102</field>
+            <field name="temperament">calm</field>
+            <field name="feeding_notes">1.5 cups kibble twice daily</field>
+        </record>
+        <record id="demo_pet_milo" model="pashumitra.pet">
+            <field name="name">Milo</field>
+            <field name="owner_id" ref="demo_owner_aarav"/>
+            <field name="species">dog</field>
+            <field name="breed">Indie Puppy</field>
+            <field name="gender">male</field>
+            <field name="is_neutered" eval="False"/>
+            <field name="date_of_birth">2026-10-01</field>
+            <field name="color">Fawn</field>
+            <field name="weight_kg">4.2</field>
+            <field name="temperament">shy</field>
+            <field name="medical_notes">First puppy vaccination enquiry from phone call.</field>
+        </record>
+        <record id="demo_pet_rocky" model="pashumitra.pet">
+            <field name="name">Rocky</field>
+            <field name="owner_id" ref="demo_owner_sonal"/>
+            <field name="species">dog</field>
+            <field name="breed">German Shepherd</field>
+            <field name="gender">male</field>
+            <field name="is_neutered" eval="False"/>
+            <field name="date_of_birth">2022-11-20</field>
+            <field name="color">Black &amp; Tan</field>
+            <field name="weight_kg">34.0</field>
+            <field name="microchip_no">IND-AMD-000104</field>
+            <field name="temperament">reactive</field>
+            <field name="allergies">Penicillin</field>
+            <field name="medical_notes">Needs quiet handling and senior groomer for grooming sessions.</field>
+        </record>
+        <record id="demo_pet_luna" model="pashumitra.pet">
+            <field name="name">Luna</field>
+            <field name="owner_id" ref="demo_owner_sonal"/>
+            <field name="species">cat</field>
+            <field name="breed">Persian</field>
+            <field name="gender">female</field>
+            <field name="is_neutered" eval="True"/>
+            <field name="date_of_birth">2024-08-05</field>
+            <field name="color">White</field>
+            <field name="weight_kg">3.8</field>
+            <field name="temperament">anxious</field>
+            <field name="feeding_notes">Wet grain-free pouch morning and evening</field>
+        </record>
+
+        <!-- 3 Persisted Appointments -->
+        <record id="demo_appointment_bruno_grooming" model="pashumitra.appointment">
+            <field name="pet_id" ref="demo_pet_bruno"/>
+            <field name="service_type">grooming</field>
+            <field name="staff_id" ref="demo_staff_groomer_karan"/>
+            <field name="room_id" ref="demo_room_gb1"/>
+            <field name="appointment_date">2027-01-04 04:30:00</field>
+            <field name="duration_minutes">60</field>
+            <field name="state">confirmed</field>
+            <field name="reason">Full grooming session before weekend</field>
+        </record>
+        <record id="demo_appointment_milo_vaccine" model="pashumitra.appointment">
+            <field name="pet_id" ref="demo_pet_milo"/>
+            <field name="service_type">vaccination</field>
+            <field name="staff_id" ref="demo_staff_vet_ananya"/>
+            <field name="room_id" ref="demo_room_cr1"/>
+            <field name="appointment_date">2027-01-04 05:30:00</field>
+            <field name="duration_minutes">20</field>
+            <field name="state">draft</field>
+            <field name="reason">First puppy vaccination consultation</field>
+        </record>
+        <record id="demo_appointment_rocky_checkup" model="pashumitra.appointment">
+            <field name="pet_id" ref="demo_pet_rocky"/>
+            <field name="service_type">checkup</field>
+            <field name="staff_id" ref="demo_staff_vet_rohan"/>
+            <field name="room_id" ref="demo_room_cr2"/>
+            <field name="appointment_date">2027-01-02 04:00:00</field>
+            <field name="duration_minutes">20</field>
+            <field name="state">done</field>
+            <field name="reason">Routine weight and skin check</field>
+        </record>
+    </data>
+</odoo>

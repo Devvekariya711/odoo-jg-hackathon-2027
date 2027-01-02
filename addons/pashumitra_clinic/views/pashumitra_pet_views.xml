@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pashumitra_pet_list" model="ir.ui.view">
+        <field name="name">pashumitra.pet.list</field>
+        <field name="model">pashumitra.pet</field>
+        <field name="arch" type="xml">
+            <list string="Pets" sample="1">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="owner_id"/>
+                <field name="owner_phone" class="o_force_ltr"/>
+                <field name="species"/>
+                <field name="breed" optional="show"/>
+                <field name="age_display" optional="show"/>
+                <field name="weight_kg" optional="show"/>
+                <field name="temperament" widget="badge"
+                    decoration-success="temperament == 'calm'"
+                    decoration-info="temperament == 'shy'"
+                    decoration-warning="temperament == 'anxious'"
+                    decoration-danger="temperament == 'reactive'"/>
+                <field name="microchip_no" optional="hide"/>
+                <field name="allergies" optional="hide"/>
+                <field name="company_id" groups="base.group_multi_company" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_pashumitra_pet_kanban" model="ir.ui.view">
+        <field name="name">pashumitra.pet.kanban</field>
+        <field name="model">pashumitra.pet</field>
+        <field name="arch" type="xml">
+            <kanban sample="1">
+                <field name="id"/>
+                <field name="image_128"/>
+                <field name="temperament"/>
+                <field name="species"/>
+                <templates>
+                    <t t-name="card" class="flex-row gap-3">
+                        <aside class="o_kanban_aside_full">
+                            <field name="image_128" widget="image"
+                                options="{'size': [64, 64], 'img_class': 'rounded object-fit-cover'}"/>
+                        </aside>
+                        <main class="w-100">
+                            <div class="d-flex align-items-center justify-content-between gap-2">
+                                <field name="name" class="fw-bolder fs-5"/>
+                                <field name="temperament" widget="badge"
+                                    decoration-success="temperament == 'calm'"
+                                    decoration-info="temperament == 'shy'"
+                                    decoration-warning="temperament == 'anxious'"
+                                    decoration-danger="temperament == 'reactive'"/>
+                            </div>
+                            <div class="text-muted small">
+                                <field name="code"/> · <field name="species"/>
+                                <t t-if="record.breed.raw_value"> — <field name="breed"/></t>
+                            </div>
+                            <div class="mt-1 small">
+                                <field name="owner_id"/>
+                                <t t-if="record.owner_phone.raw_value"> · <field name="owner_phone"/></t>
+                            </div>
+                            <footer class="mt-1">
+                                <span class="text-muted small" t-if="record.age_display.raw_value">
+                                    <field name="age_display"/>
+                                </span>
+                                <field name="allergies" class="ms-auto small text-danger" invisible="not allergies"/>
+                            </footer>
+                        </main>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record id="view_pashumitra_pet_form" model="ir.ui.view">
+        <field name="name">pashumitra.pet.form</field>
+        <field name="model">pashumitra.pet</field>
+        <field name="arch" type="xml">
+            <form string="Pet Profile">
+                <header>
+                    <button name="action_book_appointment" string="Book Appointment"
+                        type="object" class="btn-primary"/>
+                </header>
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_appointments" type="object"
+                            class="oe_stat_button" icon="calendar_today">
+                            <field name="appointment_count" widget="statinfo" string="Appointments"/>
+                        </button>
+                        <button name="action_view_attachments" type="object"
+                            class="oe_stat_button" icon="attach_file">
+                            <field name="attachment_count" widget="statinfo" string="Certificates"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="image_1920" widget="image" class="oe_avatar"
+                        options="{'preview_image': 'image_128'}"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Bruno"/>
+                        </h1>
+                        <div class="text-muted">
+                            <field name="code" readonly="1"/>
+                        </div>
+                    </div>
+                    <group>
+                        <group string="Owner &amp; Identification">
+                            <field name="owner_id" options="{'no_quick_create': True}"/>
+                            <field name="owner_phone" class="o_force_ltr"/>
+                            <field name="owner_email"/>
+                            <field name="microchip_no"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="active" invisible="1"/>
+                        </group>
+                        <group string="Profile">
+                            <field name="species"/>
+                            <field name="breed" placeholder="e.g. Golden Retriever"/>
+                            <field name="gender"/>
+                            <field name="is_neutered"/>
+                            <field name="date_of_birth"/>
+                            <field name="age_display"/>
+                            <field name="color"/>
+                            <field name="weight_kg"/>
+                            <field name="temperament"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Health &amp; Diet Notes" name="health_notes">
+                            <group>
+                                <field name="allergies" placeholder="Known food, medication, or environmental allergies"/>
+                                <field name="medical_notes" placeholder="Relevant history or chronic conditions"/>
+                                <field name="feeding_notes" placeholder="Diet schedule, portions, or special meals"/>
+                            </group>
+                        </page>
+                        <page string="Appointments" name="appointments">
+                            <field name="appointment_ids" context="{'default_pet_id': id, 'default_company_id': company_id}">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="appointment_date"/>
+                                    <field name="service_type"/>
+                                    <field name="staff_id"/>
+                                    <field name="room_id"/>
+                                    <field name="duration_minutes"/>
+                                    <field name="state" widget="badge"
+                                        decoration-info="state == 'draft'"
+                                        decoration-primary="state == 'confirmed'"
+                                        decoration-success="state == 'done'"
+                                        decoration-muted="state == 'cancelled'"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_pashumitra_pet_search" model="ir.ui.view">
+        <field name="name">pashumitra.pet.search</field>
+        <field name="model">pashumitra.pet</field>
+        <field name="arch" type="xml">
+            <search string="Search Pets">
+                <field name="name" string="Pet / Code / Owner / Phone / Microchip / Breed / Allergies"
+                    filter_domain="['|', '|', '|', '|', '|', '|', ('name', 'ilike', self), ('code', 'ilike', self), ('owner_name', 'ilike', self), ('owner_phone', 'ilike', self), ('microchip_no', 'ilike', self), ('breed', 'ilike', self), ('allergies', 'ilike', self)]"/>
+                <field name="owner_id"/>
+                <field name="owner_phone"/>
+                <field name="breed"/>
+                <field name="microchip_no"/>
+                <field name="temperament"/>
+                <field name="allergies"/>
+                <separator/>
+                <filter string="Dogs" name="filter_dogs" domain="[('species', '=', 'dog')]"/>
+                <filter string="Cats" name="filter_cats" domain="[('species', '=', 'cat')]"/>
+                <separator/>
+                <filter string="Anxious / Reactive" name="filter_reactive"
+                    domain="[('temperament', 'in', ('anxious', 'reactive'))]"/>
+                <filter string="Has Allergies" name="filter_allergies"
+                    domain="[('allergies', '!=', False)]"/>
+                <separator/>
+                <filter string="Archived" name="filter_inactive" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter string="Owner" name="group_by_owner" context="{'group_by': 'owner_id'}"/>
+                    <filter string="Species" name="group_by_species" context="{'group_by': 'species'}"/>
+                    <filter string="Temperament" name="group_by_temperament" context="{'group_by': 'temperament'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_pashumitra_pets" model="ir.actions.act_window">
+        <field name="name">Pets</field>
+        <field name="res_model">pashumitra.pet</field>
+        <field name="view_mode">kanban,list,form</field>
+        <field name="search_view_id" ref="view_pashumitra_pet_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Register the first pet profile
+            </p>
+            <p>
+                Track breed, age, weight, temperament, allergies, photos, and vaccination certificates linked to a single family owner record.
+            </p>
+        </field>
+    </record>
+</odoo>
