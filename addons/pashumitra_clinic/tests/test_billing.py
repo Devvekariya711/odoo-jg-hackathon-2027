@@ -125,3 +125,12 @@ class TestBilling(TransactionCase):
         self.assertFalse(any(full.invoice_line_ids.mapped('discount')))
         with self.assertRaises(UserError):
             purchase.button_draft()
+
+    def test_enquiry_scope(self):
+        dashboard = self.env['pashumitra.dashboard']
+        initial = int(dashboard.new({}).conversion.split('/')[1].split()[0])
+        owner = self.env['res.partner'].create({'name': 'Shared enquiry', 'owner_stage': 'enquiry'})
+        self.assertEqual(owner.clinic_enquiry_company_id, self.env.company)
+        self.assertEqual(int(dashboard.new({}).conversion.split('/')[1].split()[0]), initial + 1)
+        owner.clinic_enquiry_company_id = self.env['res.company'].create({'name': 'Different clinic'})
+        self.assertEqual(int(dashboard.new({}).conversion.split('/')[1].split()[0]), initial)

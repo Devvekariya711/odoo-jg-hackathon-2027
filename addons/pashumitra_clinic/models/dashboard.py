@@ -11,6 +11,7 @@ from .billing import SERVICES
 class Partner(models.Model):
     _inherit = 'res.partner'
 
+    clinic_enquiry_company_id = fields.Many2one('res.company', copy=False, readonly=True)
     clinic_enquiry = fields.Boolean(copy=False, readonly=True, index=True)
 
     @api.model_create_multi
@@ -18,12 +19,12 @@ class Partner(models.Model):
         partners = super().create(vals_list)
         leads = partners.filtered(lambda p: p.owner_stage == 'enquiry')
         if leads:
-            leads.write({'clinic_enquiry': True})
+            leads.write({'clinic_enquiry': True, 'clinic_enquiry_company_id': self.env.company.id})
         return partners
 
     def write(self, vals):
         if vals.get('owner_stage') == 'enquiry':
-            vals = dict(vals, clinic_enquiry=True)
+            vals = dict(vals, clinic_enquiry=True, clinic_enquiry_company_id=self.env.company.id)
         elif vals.get('owner_stage') == 'active':
             leads = self.filtered(lambda p: p.owner_stage == 'enquiry')
             if leads:
@@ -83,7 +84,9 @@ class Dashboard(models.TransientModel):
             dogs = len(occupied.filtered(lambda k: k.species == 'dog'))
             dashboard.occupancy = f'{dogs}/8 dogs · {len(occupied) - dogs}/4 cats'
             leads = self.env['res.partner'].search([
-                ('company_id', 'in', [False, company.id]), '|', ('clinic_enquiry', '=', True),
+                '|', ('company_id', '=', company.id), '&', ('company_id', '=', False),
+                '|', ('clinic_enquiry_company_id', '=', company.id), ('pet_ids.company_id', '=', company.id),
+                '|', ('clinic_enquiry', '=', True),
                 ('owner_stage', '=', 'enquiry')])
             paid = invoices.search(customers + [('partner_id', 'in', leads.ids),
                                                ('payment_state', '=', 'paid'), ('amount_total', '>', 0)]).partner_id
