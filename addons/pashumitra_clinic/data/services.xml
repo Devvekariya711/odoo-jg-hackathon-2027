@@ -1,0 +1,32 @@
+<odoo noupdate="1">
+    <record id="consult_product" model="product.product">
+        <field name="name">Medical · Consultation</field><field name="type">service</field>
+        <field name="clinic_service">consult</field><field name="list_price">0</field>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+    </record>
+    <record id="vaccine_product" model="product.product">
+        <field name="name">Medical · Vaccination</field><field name="type">service</field>
+        <field name="clinic_service">vaccine</field><field name="list_price">0</field>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+    </record>
+    <record id="puppy_product" model="product.product">
+        <field name="name">Puppy Starter · 3 core shots, deworming, 2 visits and beginner bath</field><field name="type">service</field>
+        <field name="clinic_service">puppy</field><field name="list_price">4500</field>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+    </record>
+    <record id="groom_product" model="product.product">
+        <field name="name">Full Grooming · 60 minutes</field><field name="type">service</field>
+        <field name="clinic_service">groom</field><field name="list_price">1500</field>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+    </record>
+    <record id="boarding_product" model="product.product">
+        <field name="name">Boarding · night with two meals, walks and photos</field><field name="type">service</field>
+        <field name="clinic_service">boarding</field><field name="list_price">900</field>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+    </record>
+    <record id="annual_product" model="product.product">
+        <field name="name">Annual Wellness · consultations, boosters and 10% off pharmacy for one year</field><field name="type">service</field>
+        <field name="clinic_service">annual</field><field name="list_price">8000</field>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+    </record>
+</odoo>

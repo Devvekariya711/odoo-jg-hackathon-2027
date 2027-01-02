@@ -4,7 +4,7 @@
 - [x] Stage 2 scheduling and owner portal.
 - [x] Medical records and vaccination
 - [x] Boarding
-- [ ] Billing and inventory
+- [x] Billing and inventory
 - [ ] Dashboard and demo
 
 ## Verify scheduling
@@ -26,3 +26,5 @@ Stage 2 review checkpoint on base 2cc6a6b. Live upgrade passed 12/12. Fresh demo
 Stage 3 · Clinical history, vaccine alerts and owner health cards. 13 tests passed on upgrade.
 
 Stage 4 · Species-specific kennel reservations and daily care. 14 tests passed including date edges, kennel and pet conflicts.
+
+Stage 5 · Clinic invoicing, split payments, inventory movements and batch alerts. 15 tests passed including a partial UPI payment, invoice reuse, stock and discount checks.

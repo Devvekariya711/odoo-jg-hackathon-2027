@@ -15,7 +15,7 @@ Core capabilities:
     """,
     'author': 'PashuMitra Team',
     'license': 'LGPL-3',
-    'depends': ['base', 'mail', 'contacts', 'portal'],
+    'depends': ['base', 'mail', 'contacts', 'portal', 'account', 'stock', 'product_expiry', 'l10n_in'],
     'data': [
         'security/pashumitra_security.xml',
         'data/ir_sequence_data.xml',
@@ -28,6 +28,8 @@ Core capabilities:
         'views/medical.xml',
         'data/kennels.xml',
         'views/boarding.xml',
+        'data/services.xml',
+        'views/billing.xml',
         'views/pashumitra_menus.xml',
         'security/ir.access.csv',
     ],
