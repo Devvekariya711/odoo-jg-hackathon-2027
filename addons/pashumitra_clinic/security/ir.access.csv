@@ -22,3 +22,8 @@ visit_scope,Clinical company,pashumitra.visit,,crud,"[('company_id','in',company
 shot_vet,Vaccination entry,pashumitra.vaccine,group_pashumitra_vet,cru,
 shot_staff,Booster list,pashumitra.vaccine,group_pashumitra_user,r,
 shot_scope,Vaccine company,pashumitra.vaccine,,crud,"[('company_id','in',company_ids)]"
+kennel_user,Kennel list,pashumitra.kennel,group_pashumitra_user,r,
+stay_user,Boarding staff,pashumitra.stay,group_pashumitra_user,cru,
+stay_scope,Boarding company,pashumitra.stay,,crud,"[('company_id','in',company_ids)]"
+care_user,Caretakers,pashumitra.care,group_pashumitra_user,cru,
+care_scope,Care company,pashumitra.care,,crud,"[('company_id','in',company_ids)]"

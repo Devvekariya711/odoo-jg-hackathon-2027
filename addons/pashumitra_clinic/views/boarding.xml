@@ -1,0 +1,52 @@
+<odoo>
+    <record id="stay_form" model="ir.ui.view">
+        <field name="name">pashumitra.stay.form</field><field name="model">pashumitra.stay</field>
+        <field name="arch" type="xml"><form>
+            <header>
+                <button name="action_in" type="object" string="Check in" invisible="state != 'reserved'" class="btn-primary"/>
+                <button name="action_out" type="object" string="Check out" invisible="state != 'in'" class="btn-primary"/>
+                <button name="action_cancel" type="object" string="Cancel" invisible="state != 'reserved'"/>
+                <field name="state" widget="statusbar"/>
+            </header>
+            <sheet>
+                <group><group readonly="state != 'reserved'">
+                    <field name="pet_id"/><field name="arrival"/><field name="departure"/>
+                    <field name="available_ids" widget="many2many_tags" readonly="1" invisible="state != 'reserved'"/>
+                    <field name="kennel_id" domain="[('id','in',available_ids)]"/>
+                </group><group>
+                    <field name="total"/><field name="half"/><field name="diet"/><field name="medication"/>
+                </group></group>
+                <field name="care_ids" readonly="state != 'in'">
+                    <list editable="bottom" create="0" delete="0">
+                        <field name="day" readonly="1"/><field name="breakfast"/><field name="dinner"/>
+                        <field name="walk"/><field name="meds"/><field name="photo" widget="image" options="{'size':[64,64]}"/>
+                    </list>
+                </field>
+            </sheet>
+        </form></field>
+    </record>
+    <record id="stay_list" model="ir.ui.view">
+        <field name="name">pashumitra.stay.list</field><field name="model">pashumitra.stay</field>
+        <field name="arch" type="xml"><list>
+            <field name="pet_id"/><field name="arrival"/><field name="departure"/><field name="kennel_id"/>
+            <field name="total"/><field name="state" widget="badge"/>
+        </list></field>
+    </record>
+    <record id="care_list" model="ir.ui.view">
+        <field name="name">pashumitra.care.list</field><field name="model">pashumitra.care</field>
+        <field name="arch" type="xml"><list editable="bottom" create="0" delete="0">
+            <field name="day" readonly="1"/><field name="kennel_id"/><field name="pet_id"/>
+            <field name="diet"/><field name="medication"/><field name="breakfast"/><field name="dinner"/>
+            <field name="walk"/><field name="meds"/><field name="photo" widget="image" options="{'size':[64,64]}"/>
+        </list></field>
+    </record>
+    <record id="stays" model="ir.actions.act_window">
+        <field name="name">Boarding</field><field name="res_model">pashumitra.stay</field><field name="view_mode">list,form</field>
+    </record>
+    <record id="care" model="ir.actions.act_window">
+        <field name="name">Daily care</field><field name="res_model">pashumitra.care</field><field name="view_mode">list</field>
+        <field name="domain">[('stay_id.state','=','in')]</field>
+    </record>
+    <menuitem id="stay_menu" name="Boarding" action="stays" parent="menu_pashumitra_root" sequence="50"/>
+    <menuitem id="care_menu" name="Daily care" action="care" parent="menu_pashumitra_root" sequence="51"/>
+</odoo>

@@ -1,9 +1,9 @@
 # PashuMitra handoff
 
 - [x] Stage 1 at 2cc6a6b. Owners, pets, staff, rooms and appointment workflow.
-- [ ] Stage 2 scheduling and owner portal. Awaiting team review.
+- [x] Stage 2 scheduling and owner portal.
 - [x] Medical records and vaccination
-- [ ] Boarding
+- [x] Boarding
 - [ ] Billing and inventory
 - [ ] Dashboard and demo
 
@@ -24,3 +24,5 @@ Grant portal access to the exact pet owner contact. Open My Account → Manage p
 Stage 2 review checkpoint on base 2cc6a6b. Live upgrade passed 12/12. Fresh demo install passed 14/14. A second PostgreSQL session blocked on a conflicting pet booking and succeeded after rollback. The Stage 1 workflow fixture now moves grooming to the consultation end before confirmation. Portal HTTP tests covered booking, moving and rejecting another owner's pet. Mail queue creation tested, external delivery unverified.
 
 Stage 3 · Clinical history, vaccine alerts and owner health cards. 13 tests passed on upgrade.
+
+Stage 4 · Species-specific kennel reservations and daily care. 14 tests passed including date edges, kennel and pet conflicts.

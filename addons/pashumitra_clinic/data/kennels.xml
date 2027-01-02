@@ -1,0 +1,14 @@
+<odoo>
+    <record id="dog1" model="pashumitra.kennel"><field name="name">Dog 1</field><field name="species">dog</field></record>
+    <record id="dog2" model="pashumitra.kennel"><field name="name">Dog 2</field><field name="species">dog</field></record>
+    <record id="dog3" model="pashumitra.kennel"><field name="name">Dog 3</field><field name="species">dog</field></record>
+    <record id="dog4" model="pashumitra.kennel"><field name="name">Dog 4</field><field name="species">dog</field></record>
+    <record id="dog5" model="pashumitra.kennel"><field name="name">Dog 5</field><field name="species">dog</field></record>
+    <record id="dog6" model="pashumitra.kennel"><field name="name">Dog 6</field><field name="species">dog</field></record>
+    <record id="dog7" model="pashumitra.kennel"><field name="name">Dog 7</field><field name="species">dog</field></record>
+    <record id="dog8" model="pashumitra.kennel"><field name="name">Dog 8</field><field name="species">dog</field></record>
+    <record id="cat1" model="pashumitra.kennel"><field name="name">Cat 1</field><field name="species">cat</field></record>
+    <record id="cat2" model="pashumitra.kennel"><field name="name">Cat 2</field><field name="species">cat</field></record>
+    <record id="cat3" model="pashumitra.kennel"><field name="name">Cat 3</field><field name="species">cat</field></record>
+    <record id="cat4" model="pashumitra.kennel"><field name="name">Cat 4</field><field name="species">cat</field></record>
+</odoo>

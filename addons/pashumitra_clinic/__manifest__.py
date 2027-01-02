@@ -26,6 +26,8 @@ Core capabilities:
         'views/res_partner_views.xml',
         'views/booking.xml',
         'views/medical.xml',
+        'data/kennels.xml',
+        'views/boarding.xml',
         'views/pashumitra_menus.xml',
         'security/ir.access.csv',
     ],
