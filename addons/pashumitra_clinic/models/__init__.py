@@ -4,3 +4,4 @@ from . import pashumitra_staff
 from . import pashumitra_room
 from . import pashumitra_appointment
 from . import scheduling
+from . import medical

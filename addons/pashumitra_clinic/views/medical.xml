@@ -1,0 +1,51 @@
+<odoo>
+    <record id="clinical_card" model="ir.ui.view">
+        <field name="name">pashumitra.pet.health</field>
+        <field name="model">pashumitra.pet</field>
+        <field name="inherit_id" ref="view_pashumitra_pet_form"/>
+        <field name="arch" type="xml">
+            <notebook position="inside">
+                <page string="Visit history" groups="group_pashumitra_vet">
+                    <field name="visit_ids">
+                        <list>
+                            <field name="visit_date"/><field name="vet_id"/><field name="weight_kg"/>
+                            <field name="symptoms"/><field name="diagnosis"/><field name="prescription"/>
+                        </list>
+                        <form><group>
+                            <field name="visit_date"/><field name="vet_id" domain="[('role','=','vet')]"/>
+                            <field name="appointment_id" domain="[('pet_id','=',parent.id),('staff_id','=',vet_id),('state','=','done')]"/>
+                            <field name="weight_kg"/><field name="symptoms"/><field name="diagnosis"/><field name="prescription"/>
+                        </group></form>
+                    </field>
+                </page>
+                <page string="Vaccines">
+                    <field name="vaccine_ids">
+                        <list editable="bottom">
+                            <field name="name"/><field name="given"/><field name="due_date"/>
+                            <field name="completed"/><field name="filename" column_invisible="True"/>
+                            <field name="certificate" filename="filename"/>
+                        </list>
+                    </field>
+                </page>
+            </notebook>
+        </field>
+    </record>
+    <record id="vaccine_list" model="ir.ui.view">
+        <field name="name">pashumitra.vaccine.list</field><field name="model">pashumitra.vaccine</field>
+        <field name="arch" type="xml"><list decoration-danger="due_date &lt;= today">
+            <field name="due_date"/><field name="pet_id"/><field name="name"/><field name="given"/>
+        </list></field>
+    </record>
+    <record id="due" model="ir.actions.act_window">
+        <field name="name">Boosters overdue or due within 7 days</field>
+        <field name="res_model">pashumitra.vaccine</field><field name="view_mode">list,form</field>
+        <field name="domain">[('completed','=',False),('due_date','&lt;=',(context_today()+relativedelta(days=7)).strftime('%Y-%m-%d'))]</field>
+    </record>
+    <menuitem id="due_menu" name="Booster alerts" action="due" parent="menu_pashumitra_root" sequence="40"/>
+    <record id="booster_cron" model="ir.cron">
+        <field name="name">PashuMitra booster alerts</field>
+        <field name="model_id" ref="model_pashumitra_vaccine"/>
+        <field name="state">code</field><field name="code">model._notify_due()</field>
+        <field name="interval_number">1</field><field name="interval_type">days</field>
+    </record>
+</odoo>

@@ -54,3 +54,16 @@ class ClinicPortal(http.Controller):
         return request.render('pashumitra_clinic.booking', dict(
             pets=pets, visits=visits, selected=selected, moving=moving, service=service,
             day=day.isoformat(), slots=slots, error=error, ist=timedelta(hours=5, minutes=30)))
+
+    @http.route('/my/clinic/certificate/<int:shot_id>', type='http', auth='user', methods=['GET'])
+    def certificate(self, shot_id):
+        env = request.env
+        shot = env['pashumitra.vaccine'].sudo().search([
+            ('id', '=', shot_id), ('pet_id.owner_id', '=', env.user.partner_id.id),
+            ('company_id', '=', env.company.id)])
+        if not shot or not shot.certificate:
+            raise NotFound()
+        import base64
+        return request.make_response(base64.b64decode(shot.certificate), headers=[
+            ('Content-Type', 'application/octet-stream'), ('Cache-Control', 'private, no-store'),
+            ('Content-Disposition', 'attachment; filename="vaccination-certificate"')])

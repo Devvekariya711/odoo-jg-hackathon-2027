@@ -2,7 +2,7 @@
 
 - [x] Stage 1 at 2cc6a6b. Owners, pets, staff, rooms and appointment workflow.
 - [ ] Stage 2 scheduling and owner portal. Awaiting team review.
-- [ ] Medical records and vaccination
+- [x] Medical records and vaccination
 - [ ] Boarding
 - [ ] Billing and inventory
 - [ ] Dashboard and demo
@@ -22,3 +22,5 @@ Set staff user time zones to Asia/Kolkata. Staff forms use Odoo user time zones.
 Grant portal access to the exact pet owner contact. Open My Account → Manage pet appointments (/my/clinic). Choose a pet, service and day, then find times and select a time to confirm. Reschedule from the upcoming visits list. Slots start every 20 minutes within the next year. The hourly reminder job queues tomorrow's visits for owners with email. Configure outbound mail separately and keep demo mail isolated.
 
 Stage 2 review checkpoint on base 2cc6a6b. Live upgrade passed 12/12. Fresh demo install passed 14/14. A second PostgreSQL session blocked on a conflicting pet booking and succeeded after rollback. The Stage 1 workflow fixture now moves grooming to the consultation end before confirmation. Portal HTTP tests covered booking, moving and rejecting another owner's pet. Mail queue creation tested, external delivery unverified.
+
+Stage 3 · Clinical history, vaccine alerts and owner health cards. 13 tests passed on upgrade.

@@ -17,3 +17,8 @@ access_pashumitra_appointment_user,PashuMitra Appointment Staff Access,pashumitr
 access_pashumitra_appointment_vet,PashuMitra Appointment Vet Access,pashumitra.appointment,group_pashumitra_vet,cru,
 access_pashumitra_appointment_manager,PashuMitra Appointment Manager Access,pashumitra.appointment,group_pashumitra_manager,crud,
 access_pashumitra_appointment_company_rule,PashuMitra Appointment Multi-Company,pashumitra.appointment,,crud,"[('company_id', 'in', company_ids)]"
+visit_vet,Clinical notes,pashumitra.visit,group_pashumitra_vet,cru,
+visit_scope,Clinical company,pashumitra.visit,,crud,"[('company_id','in',company_ids)]"
+shot_vet,Vaccination entry,pashumitra.vaccine,group_pashumitra_vet,cru,
+shot_staff,Booster list,pashumitra.vaccine,group_pashumitra_user,r,
+shot_scope,Vaccine company,pashumitra.vaccine,,crud,"[('company_id','in',company_ids)]"

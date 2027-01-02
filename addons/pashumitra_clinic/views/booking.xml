@@ -15,6 +15,12 @@
     <template id="booking" name="Pet appointments">
         <t t-call="portal.portal_layout">
             <h2>Pet appointments</h2>
+            <details t-foreach="pets" t-as="animal" class="my-2 border rounded p-3">
+                <summary>Health card · <strong t-out="animal.name"/></summary>
+                <p>Allergies · <span t-out="animal.allergies or 'None recorded'"/></p>
+                <p t-foreach="animal.visit_ids" t-as="v"><span t-out="v.visit_date"/> · <span t-out="v.vet_id.name"/> · <span t-out="v.weight_kg"/> kg<br/><span t-out="v.diagnosis"/> · <span t-out="v.prescription"/></p>
+                <p t-foreach="animal.vaccine_ids" t-as="s"><span t-out="s.name"/> · <span t-out="s.given"/> <span t-if="not s.completed"> · Due <span t-out="s.due_date"/></span> <a t-if="s.certificate" t-attf-href="/my/clinic/certificate/{{s.id}}">Certificate</a></p>
+            </details>
             <p>Ahmedabad · All times in IST</p>
             <p t-foreach="visits" t-as="visit">
                 <strong t-out="visit.pet_id.name"/> · <span t-out="visit.service_type"/>

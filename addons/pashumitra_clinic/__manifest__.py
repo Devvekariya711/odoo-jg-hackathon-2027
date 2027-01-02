@@ -25,6 +25,7 @@ Core capabilities:
         'views/pashumitra_appointment_views.xml',
         'views/res_partner_views.xml',
         'views/booking.xml',
+        'views/medical.xml',
         'views/pashumitra_menus.xml',
         'security/ir.access.csv',
     ],
