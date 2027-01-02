@@ -59,6 +59,21 @@ class Appointment(models.Model):
                 raise ValidationError(self.env._('Staff member unavailable at this time.'))
 
     reminder_for = fields.Datetime(copy=False, readonly=True)
+    reminder_mail_id = fields.Many2one('mail.mail', copy=False, readonly=True, groups='base.group_system')
+
+    def write(self, vals):
+        if not self.env.su and {'reminder_mail_id', 'reminder_for'} & vals.keys():
+            raise ValidationError(self.env._('Reminder status is managed by the scheduler.'))
+        if not set(('state', 'appointment_date', 'pet_id')).intersection(vals):
+            return super().write(vals)
+        before = {row.id: tuple(row[key] for key in ('state', 'appointment_date', 'pet_id')) for row in self}
+        result = super().write(vals)
+        changed = self.filtered(lambda row: before[row.id] != tuple(row[key] for key in ('state', 'appointment_date', 'pet_id')))
+        if changed:
+            changed.sudo().reminder_mail_id.filtered(lambda mail: mail.state == 'outgoing').write({'state': 'cancel'})
+            changed.sudo().write({'reminder_mail_id': False, 'reminder_for': False})
+        return result
+
 
     @api.model
     def _queue_reminders(self):
@@ -69,12 +84,12 @@ class Appointment(models.Model):
             if visit.reminder_for == visit.appointment_date or not visit.owner_id.email:
                 continue
             local = visit.appointment_date + timedelta(hours=5, minutes=30)
-            self.env['mail.mail'].create({
+            message = self.env['mail.mail'].create({
                 'subject': self.env._('PashuMitra appointment reminder'),
                 'email_to': visit.owner_id.email,
                 'body_html': self.env._('Your clinic visit is scheduled for %s IST.', local.strftime('%d %b %Y %H:%M')),
             })
-            visit.reminder_for = visit.appointment_date
+            visit.sudo().write({'reminder_for': visit.appointment_date, 'reminder_mail_id': message.id})
 
     @api.model
     def _free_slots(self, pet, service, day, moving):

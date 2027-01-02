@@ -52,6 +52,21 @@ class Vaccine(models.Model):
     due_date = fields.Date(required=True, index=True)
     completed = fields.Boolean(string='Booster given')
     alerted_for = fields.Date(readonly=True, copy=False)
+    reminder_mail_id = fields.Many2one('mail.mail', copy=False, readonly=True, groups='base.group_system')
+
+    def write(self, vals):
+        if not self.env.su and {'reminder_mail_id', 'alerted_for'} & vals.keys():
+            raise ValidationError(self.env._('Reminder status is managed by the scheduler.'))
+        if not set(('due_date', 'completed', 'pet_id')).intersection(vals):
+            return super().write(vals)
+        before = {row.id: tuple(row[key] for key in ('due_date', 'completed', 'pet_id')) for row in self}
+        result = super().write(vals)
+        changed = self.filtered(lambda row: before[row.id] != tuple(row[key] for key in ('due_date', 'completed', 'pet_id')))
+        if changed:
+            changed.sudo().reminder_mail_id.filtered(lambda mail: mail.state == 'outgoing').write({'state': 'cancel'})
+            changed.sudo().write({'reminder_mail_id': False, 'alerted_for': False})
+        return result
+
     certificate = fields.Binary(attachment=True)
     filename = fields.Char()
     _dates = models.Constraint('CHECK(due_date > given)', 'The booster must follow vaccination.')
@@ -64,9 +79,9 @@ class Vaccine(models.Model):
                 continue
             owner = shot.pet_id.owner_id
             if owner.email:
-                self.env['mail.mail'].create({
+                message = self.env['mail.mail'].create({
                     'subject': self.env._('PashuMitra vaccination reminder'),
                     'email_to': owner.email,
                     'body_html': self.env._('Please contact the clinic about a booster due on %s.', shot.due_date),
                 })
-                shot.alerted_for = shot.due_date
+                shot.sudo().write({'alerted_for': shot.due_date, 'reminder_mail_id': message.id})
