@@ -1,73 +1,139 @@
-# Odoo × JG University Hackathon 2027 — PashuMitra Pet Clinic
+# PashuMitra — Pet Care & Veterinary Clinic Management System
 
-**Virtual round** · Odoo `20.0` (`20.0-20261223`) + PostgreSQL `17` custom addon for **PashuMitra Pet Care** (Ahmedabad).
+**Odoo × JG University Hackathon 2027 · Virtual round**
 
-[Contribution checklist](#contribution-checklist) · [Issues](https://github.com/Devvekariya711/odoo-jg-hackathon-2027/issues) · [Releases](https://github.com/Devvekariya711/odoo-jg-hackathon-2027/releases) · [Commit history](https://github.com/Devvekariya711/odoo-jg-hackathon-2027/commits/main/)
+A unified clinic workspace built on Odoo for pet owners, veterinarians, groomers, boarding staff and clinic managers. PashuMitra connects each pet's care journey—from an enquiry and appointment through treatment, boarding, billing and reporting—without duplicating records across separate tools.
 
-## Current prototype
+![Odoo](https://img.shields.io/badge/Odoo-20.0-714B67?style=flat-square)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?style=flat-square)
+![Module](https://img.shields.io/badge/Addon-pashumitra__clinic-00897B?style=flat-square)
+![Verification](https://img.shields.io/badge/Final%20suite-24%20tests%2C%200%20failures-2E7D32?style=flat-square)
 
-[Demo walkthrough](docs/DEMO.md) · [Verification log](docs/ROADMAP.md)
+**[▶ Watch the submitted 4:29 demo](https://drive.google.com/file/d/11mcA-I41KjPlaZd_iCXdTlF23emau8rG/view?usp=sharing)** · [Demo runbook](docs/DEMO.md) · [Verification & limitations](docs/ROADMAP.md) · [Commit history](https://github.com/Devvekariya711/odoo-jg-hackathon-2027/commits/main/)
 
-The module depends on Contacts, Mail, Portal, Invoicing, Inventory, product expiry and Indian localization. It includes owner and pet records, confirmed-slot protection, portal booking, health cards, vaccine due lists, boarding, native invoices, inventory movements and a manager dashboard. The walkthrough is ready for recording. No video or submission has been sent.
+> **Virtual-round submission:** the repository and demo video were submitted on 2 January 2027. Evaluation and selection are pending. The video shows the working application with synthetic clinic records; no real patient information is used.
 
-### Configuration and limits
+## Why PashuMitra?
 
-- Set the clinic time zone to Asia/Kolkata. Draft appointments do not reserve slots. Use the leave interval for a planned absence and review existing bookings when availability changes.
-- Use the exact owner contact for portal access. The portal at `/my/clinic` shows upcoming visits, health records and recent boarding photos. The reminder jobs queue mail for owners with email addresses. Configure and test delivery separately.
-- Enter visits and vaccinations on the pet form. Mark an old booster complete when recording the next dose. Clinical visit rows require vet or manager access. Reception can see upcoming and overdue vaccinations.
-- Boarding uses checkout-exclusive dates. Check-in generates one checklist per night. Open the same invoice to register a partial payment and later clear the balance. Record the channel on each payment and select the matching journal. Payment labels do not initiate external transactions.
-- Configure the Indian company, currency, GST and exempt taxes before use. Set consultation and vaccination prices. Verify the product prices in INR. The package products describe their benefits. Annual Wellness applies a pharmacy discount at posting. Staff must verify included visits, shots and other package usage manually.
-- For direct clinic invoices, select a pet and classify every product on its Clinic tab. Posting dispatches pharmacy and food from the first warehouse for that company. Keep the sale independent of other delivery orders. Use credit notes and separate inventory returns for corrections. Daily manager activities cover low quantities and batches expiring within 14 days.
-- Managers need accounting access for reporting and inventory access for dispensing. The dashboard shows INR posted sales net of tax and credit notes, current open invoices, booked kennels on the selected date, and lifetime conversion of enquiry contacts to fully paid invoices. Shared contacts can appear across companies. Cash flow and tax returns belong in Accounting.
+A pet's history, staff availability, vaccination schedule and payments need to agree across the clinic. A disconnected workflow makes it easy to lose track of booster dates, double-book a groomer, reserve an occupied kennel or overlook an unpaid balance.
 
-## Stage 1 Scope (`addons/pashumitra_clinic`)
+PashuMitra brings these actions into one Odoo addon. Staff manage one linked record set, owners can access their own pet's care details, and managers can trace dashboard figures back to actual transactions.
 
-- **`res.partner` extension**: `is_pet_owner`, `owner_stage` (`enquiry`/`active`), `lead_source` (`call`/`walkin`/`whatsapp`/`referral`/`website`), `pet_ids`, `pet_count` (restricted to `group_pashumitra_user` in views/fields so non-clinic users keep using Contacts normally), `ref_company_ids` (used by `ir.access` to prevent reception from editing/archiving company or internal-user partners), `emergency_contact_name`, `emergency_contact_phone`, and `Pets` smart button / notebook tab.
-- **`pashumitra.pet`**: Pet profiles (`image.mixin`, `mail.thread`, `mail.activity.mixin`), sequence code (`PET/00001`, immutable for non-superuser edits), linked `owner_id` (auto-flags `owner.is_pet_owner`, `ondelete='restrict'`, `check_company=True`), stored `owner_name` & `owner_phone`, `species`, `breed`, `gender`, `is_neutered`, `date_of_birth` & computed `age_display`, finite `weight_kg` (`0..500`, SQL `>= 0`), optional case-insensitive unique `microchip_no` (uppercased, partial `UniqueIndex`), `temperament`, `allergies`, `medical_notes`, `feeding_notes`, `ir.attachment` certificate smart button, fast search (`name`, `code`, `owner_name`, `owner_phone`, `microchip_no`, `breed`, `allergies`, plus `temperament` facet), and `Book Appointment` action passing `default_company_id`.
-- **`pashumitra.staff`**: Clinic staff (`vet`, `groomer`, `assistant`, `reception`, `caretaker`), `is_senior`, `specialization`, `is_available`.
-- **`pashumitra.room`**: Rooms/bays (`consultation`, `grooming`), normalized non-blank case-insensitive unique `code` per company (`UniqueIndex`), `enforce_exclusive_room`.
-- **`pashumitra.appointment`**: Persisted bookings (`APT/00001`, immutable for non-superuser edits), `pet_id`/`staff_id`/`room_id` (`check_company=True` + linked read-access check), derived stored `owner_id` (rejects manual desync), `service_type` (`consultation`/`vaccination`/`grooming`/`checkup`), `appointment_date` (year `< 9999`), `duration_minutes` (default 20 vet / 60 grooming via `default_get` & `service_type` changes, integer `1..1440`), computed `end_datetime`, enforced workflow (`draft → confirmed → done`, `draft/confirmed → cancelled → draft`; booking fields locked on `done`, `notes` remain editable for post-visit remarks), and chatter.
+## The care journey
 
-### Explicit Out-of-Scope
-- WhatsApp API/bot integration (manual source tag only; reminders use Odoo mail/activities).
-- Extra animations or unrelated standalone frontend.
-- Fake/mock dashboard data.
+| Step | What the working prototype supports |
+| --- | --- |
+| **1 · Register** | Owner enquiries, contact details, multiple pets per family, pet photos, microchips, allergies and temperament. |
+| **2 · Schedule** | Service-specific booking lengths, available staff and rooms, conflict protection, senior groomer requirement for reactive dogs, owner portal booking and rescheduling. |
+| **3 · Treat** | Vet visit history, diagnosis, weight, prescription, vaccinations, booster alerts, certificate attachments and owner health card. |
+| **4 · Board** | Species-specific kennels, date-based occupancy checks, check-in and daily diet/medication/care tasks, boarding photo updates. |
+| **5 · Bill & dispense** | Native Odoo invoices, INR and demo GST, partial and balance payments, payment channel records, package usage records, pharmacy/food stock dispatch and low-stock/expiry activities. |
+| **6 · Review** | Day/week/month posted sales, open invoices, kennel occupancy, enquiry conversion, pharmacy units sold and invoice traceability. |
 
+The portal is available at `/my/clinic` to the owner contact granted portal access.
 
-## Odoo 20.0 Compatibility Notes
-- Security uses `security/ir.access.csv` (loaded **last** in `__manifest__.py`) with raw dotted model names, split `res.partner` `c` + scoped `u` rules, and global multi-company restrictions (replaces legacy `ir.model.access.csv` and `ir.rule`).
-- Groups use `res.groups.privilege` + `privilege_id` and `group_ids`/`user_ids`.
-- Database integrity uses `models.Constraint` and `models.UniqueIndex` (no `_sql_constraints`).
-- Views use `<list>`, `<kanban>` with `<t t-name="card">`, plain `<group>` in `<search>`, `<chatter/>`, and verified Material Symbols icons (no `attrs`/`states`/`<tree>`).
-- `res.partner` omits removed `mobile`/`company_type` fields and does not write `is_company`.
-- `--with-demo` is required on DB init in Odoo 20.0 to load demo data.
+## A look at the demo
 
-## Local Setup & Verification (Docker Compose)
+The captured walkthrough demonstrates actual Odoo records and validation messages, including the rejected junior-groomer and overlapping-appointment bookings, a pet's clinical and vaccination history, boarding care, partial/paid invoices, stock and manager reporting.
 
-1. Optional: copy `.env.example` to `.env` for local overrides (`.env` is gitignored; do not commit credentials).
-2. Validate compose config and start services:
-   ```bash
-   docker compose config
-   docker compose up -d
-   ```
-3. Initialize database `pashumitra` with demo data and install `pashumitra_clinic`:
-   ```bash
-   docker compose exec -T odoo odoo \
-     --db_host=db --db_port=5432 --db_user=odoo --db_password=odoo_local_dev \
-     -d pashumitra -i pashumitra_clinic --with-demo --stop-after-init
-   ```
-4. Run the module tests (using alternate `--http-port=8070` so the running server on `8069` does not conflict):
-   ```bash
-   docker compose exec -T odoo odoo \
-     --db_host=db --db_port=5432 --db_user=odoo --db_password=odoo_local_dev \
-     --http-port=8070 -d pashumitra -u pashumitra_clinic --test-tags=/pashumitra_clinic \
-     --log-level=test --stop-after-init
-   ```
-5. Restart with `docker compose restart odoo` after a module upgrade. Open `http://localhost:8069/web/login?db=pashumitra`, log in to `pashumitra`, and open **PashuMitra** → **Owners / Pets / Appointments / Configuration (Staff, Rooms & Bays)**.
+| Evidence | Link |
+| --- | --- |
+| Narrated application walkthrough | [Watch the submitted video](https://drive.google.com/file/d/11mcA-I41KjPlaZd_iCXdTlF23emau8rG/view?usp=sharing) |
+| Original screen capture | [Raw HD recording](https://github.com/Devvekariya711/odoo-jg-hackathon-2027/raw/refs/heads/demo-evidence/PashuMitra-Real-Demo-Raw.mp4) |
+| Eleven desktop/mobile screenshots | [Download screenshot collection](https://github.com/Devvekariya711/odoo-jg-hackathon-2027/raw/refs/heads/demo-evidence/PashuMitra-Evidence.zip) |
 
-## Contribution checklist
+## How it works
 
-1. Confirm the round’s rules before sharing materials publicly. Keep private judging links and credentials out of the repository.
-2. Describe the user action your change supports and the result a reviewer should see.
-3. For this hackathon round, completed stages are pushed directly to `main` (instead of separate PRs) with the exact verification commands and results recorded in the commit description. Include screenshots for UI changes when available.
-4. Update docs/ROADMAP.md with the verification results.
+```mermaid
+flowchart LR
+    O["Owner portal /my/clinic"] --> P["Pet & owner records"]
+    C["Clinic staff workspace"] --> P
+    P --> S["Appointments & resources"]
+    P --> M["Clinical history & vaccines"]
+    P --> B["Boarding & daily care"]
+    S --> I["Odoo invoicing"]
+    B --> I
+    I --> T["Odoo inventory"]
+    I --> D["Manager dashboard"]
+    B --> D
+    M --> R["Queued reminders"]
+    S --> R
+```
+
+- **Application:** Odoo 20.0 (`pashumitra_clinic` addon), Python models, XML views, portal templates and scheduled jobs.
+- **Persistence:** PostgreSQL 17 via Odoo ORM; exclusion constraints protect concurrent overlapping reservations.
+- **Security:** clinic-specific access groups and multi-company restrictions; clinical data restricted to authorized roles.
+- **Native integrations:** Contacts, Mail, Portal, Invoicing, Inventory, product expiry and Indian localization.
+- **Deployment:** Docker Compose with persistent database and Odoo volumes.
+
+## Run locally
+
+Prerequisites: Git, Docker Engine/Desktop and Docker Compose. The example below is for a disposable local development environment, not production.
+
+```bash
+git clone https://github.com/Devvekariya711/odoo-jg-hackathon-2027.git
+cd odoo-jg-hackathon-2027
+cp .env.example .env
+docker compose config
+docker compose up -d
+```
+
+Initialize a fresh demo database and install the addon:
+
+```bash
+docker compose exec -T odoo sh -ec 'exec odoo --db_host="$HOST" --db_port="$PORT" --db_user="$USER" --db_password="$PASSWORD" -d pashumitra -i pashumitra_clinic --with-demo --stop-after-init'
+docker compose restart odoo
+```
+
+Open [Odoo at localhost:8069](http://localhost:8069/web/login?db=pashumitra), log in with the local Odoo demo account and open **PashuMitra**. Set the operator's time zone to Asia/Kolkata and assign the required clinic, accounting and inventory permissions. If you override the demo database name or HTTP port, update the commands and URL accordingly.
+
+## Reproduce verification
+
+Run the module suite on your initialized disposable demo database:
+
+```bash
+docker compose exec -T odoo sh -ec 'exec odoo --db_host="$HOST" --db_port="$PORT" --db_user="$USER" --db_password="$PASSWORD" -d pashumitra --http-port=8070 --stop-after-init -u pashumitra_clinic --test-tags=/pashumitra_clinic --log-level=test'
+docker compose restart odoo
+```
+
+The final verification run on a fresh `clinic_final` database (code revision `b59677b`, 2 January 2027) recorded:
+
+| Verification | Recorded result |
+| --- | --- |
+| Fresh demo installation & final module suite | 24 tests, zero failures or errors |
+| Independent concurrent transactions | Five overlap constraints blocked and released correctly: pet, staff, room, kennel and boarding pet |
+| Billing + stock | Demo invoice ₹2,700 + ₹135 sample GST; ₹1,417.50 partial payment and final ₹1,417.50 balance reconciled; stock 8 → 6 |
+| Reminder idempotency | Two runs of each scheduled job left exactly two queued reminders, with no duplicate sends |
+| Desktop/mobile browser checks | Zero overflow on checked screens, zero browser exceptions, console errors or HTTP 5xx |
+
+Detailed commands, scripts, dataset values, and caveats are recorded in [the verification log](docs/ROADMAP.md). The older submission checklist there reflects its pre-recording checkpoint.
+
+## Repository structure
+
+```text
+addons/pashumitra_clinic/   # Odoo model, views, security, demo data and tests
+config/                    # Local Odoo configuration
+scripts/                   # Demo data and verification scripts
+docs/                      # Demo runbook, roadmap and verification results
+docker-compose.yml         # Odoo and PostgreSQL services
+.env.example               # Local development placeholders
+```
+
+## Configuration and honest limitations
+
+- **Clinic operation:** drafts do not reserve slots. Review confirmed bookings when staff availability changes. Use the exact owner contact for portal access. Clinical visit rows require vet/manager access.
+- **GST and accounting:** the 5% example split (2.5% CGST + 2.5% SGST) demonstrates localization only. Configure real tax rates, HSN/SAC codes, INR prices and journals with accounting validation.
+- **Payments:** labels such as UPI and Card record a payment channel; they do not initiate transactions through a payment gateway.
+- **Reminders:** queued Odoo appointment and vaccine emails were verified, but external SMTP delivery is unconfigured and untested. Demo email is isolated. WhatsApp integration is not implemented.
+- **Packages:** the Annual Wellness pharmacy discount is applied at posting. Staff must manually verify the included visit/vaccine entitlements.
+- **Stock:** direct clinic invoices must classify products on the Clinic tab; posting dispatches pharmacy/food from the first company warehouse. Keep this flow independent of other delivery orders; use credit notes and inventory returns for corrections.
+- **Reporting:** posted sales are net of taxes and credit notes; open invoice balances, booked kennels and lifetime conversion are data-derived, not mock metrics. The dashboard is not a replacement for Accounting.
+- **Production readiness:** pilot configuration, credential changes, backups, mail setup, accounting review and deployment hardening remain necessary.
+
+## Contribution and review
+
+The project was developed for the virtual round using Odoo 20.0 conventions (ORM constraints and unique indexes, Odoo 20 security definitions, native list/kanban views, and `--with-demo` on database initialization). Keep implementation on `main`, use meaningful commits and record actual verification results. Do not commit credentials or private judging links.
+
+**PashuMitra Team · Ahmedabad · Odoo × JG University Hackathon 2027**
+
+Addon license: LGPL-3 as declared in the module manifest.
