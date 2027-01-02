@@ -1,13 +1,14 @@
 from datetime import timedelta
 
-from dateutil.relativedelta import relativedelta
 
 from odoo import Command, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 
 SERVICES = [('consult', 'Consultation'), ('vaccine', 'Vaccination'), ('groom', 'Grooming'),
             ('boarding', 'Boarding'), ('puppy', 'Puppy Starter'), ('annual', 'Annual Wellness'),
-            ('pharmacy', 'Pharmacy'), ('food', 'Pet food')]
+            ('pharmacy', 'Pharmacy'), ('food', 'Pet food'), ('core', 'Core vaccination'),
+            ('checkup', 'Vet check-up'), ('bath', 'Beginner bath'), ('deworm', 'Deworming'),
+            ('booster', 'Annual booster')]
 
 
 class Product(models.Model):
@@ -68,6 +69,7 @@ class Invoice(models.Model):
                 raise ValidationError(self.env._('Invoice, pet and clinic record must belong to the same owner.'))
 
     def _post(self, soft=True):
+        usage = {}
         for bill in self.filtered(lambda b: b.clinic_pet_id and b.move_type == 'out_invoice'):
             if bill.currency_id != self.env.ref('base.INR'):
                 raise UserError(self.env._('Clinic invoices require INR.'))
@@ -79,17 +81,14 @@ class Invoice(models.Model):
                 raise UserError(self.env._('Configure the applicable GST or exempt tax on every line.'))
             if bill.clinic_stay_id and bill.clinic_stay_id.state == 'cancelled':
                 raise UserError(self.env._('Cannot bill cancelled boarding.'))
-            if 'pharmacy' in lines.mapped('clinic_service'):
-                date = bill.invoice_date or fields.Date.context_today(bill)
-                plan = self.env['account.move.line'].search_count([
-                    ('move_id.clinic_pet_id', '=', bill.clinic_pet_id.id), ('move_id.state', '=', 'posted'),
-                    ('move_id.move_type', '=', 'out_invoice'), ('clinic_service', '=', 'annual'),
-                    ('move_id.invoice_date', '>', date - relativedelta(years=1)), ('move_id.invoice_date', '<=', date)])
-                if plan or 'annual' in lines.mapped('clinic_service'):
-                    for line in lines.filtered(lambda l: l.clinic_service == 'pharmacy' and l.discount < 10):
-                        line.discount = 10
+            if any(l.quantity != 1 for l in lines if l.clinic_service in ('annual', 'puppy')):
+                raise UserError(self.env._('Sell one package per invoice line.'))
+            if not (soft and bill.invoice_date and bill.invoice_date > fields.Date.context_today(bill)):
+                usage[bill.id] = bill._clinic_benefits(lines)
         posted = super()._post(soft=soft)
         for bill in posted.filtered(lambda b: b.clinic_pet_id and b.move_type == 'out_invoice'):
+            if usage.get(bill.id):
+                self.env['pashumitra.benefit'].sudo().create(usage[bill.id])
             for line in bill.invoice_line_ids.filtered(lambda l: l.clinic_service in ('food', 'pharmacy')):
                 bill._dispatch_clinic_item(line)
         return posted
@@ -164,7 +163,7 @@ class Appointment(models.Model):
     _inherit = 'pashumitra.appointment'
 
     def action_invoice(self):
-        product = {'grooming': 'groom_product', 'vaccination': 'vaccine_product'}.get(self.service_type, 'consult_product')
+        product = {'grooming': 'groom_product', 'vaccination': 'vaccine_product', 'checkup': 'checkup_product'}.get(self.service_type, 'consult_product')
         return invoice_action(self, product, 'clinic_appointment_id')
 
 

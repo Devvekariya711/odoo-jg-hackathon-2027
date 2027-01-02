@@ -8,3 +8,4 @@ from . import medical
 from . import boarding
 from . import billing
 from . import dashboard
+from . import benefits

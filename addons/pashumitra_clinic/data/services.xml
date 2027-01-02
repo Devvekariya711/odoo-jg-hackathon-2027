@@ -29,4 +29,29 @@
         <field name="clinic_service">annual</field><field name="list_price">8000</field>
         <field name="taxes_id" eval="[Command.clear()]"/>
     </record>
+    <record id="core_product" model="product.product">
+        <field name="name">Core vaccination</field><field name="type">service</field>
+        <field name="clinic_service">core</field><field name="list_price">0</field>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+    </record>
+    <record id="checkup_product" model="product.product">
+        <field name="name">Vet check-up</field><field name="type">service</field>
+        <field name="clinic_service">checkup</field><field name="list_price">0</field>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+    </record>
+    <record id="bath_product" model="product.product">
+        <field name="name">Beginner bath</field><field name="type">service</field>
+        <field name="clinic_service">bath</field><field name="list_price">0</field>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+    </record>
+    <record id="deworm_product" model="product.product">
+        <field name="name">Deworming</field><field name="type">service</field>
+        <field name="clinic_service">deworm</field><field name="list_price">0</field>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+    </record>
+    <record id="booster_product" model="product.product">
+        <field name="name">Annual booster</field><field name="type">service</field>
+        <field name="clinic_service">booster</field><field name="list_price">0</field>
+        <field name="taxes_id" eval="[Command.clear()]"/>
+    </record>
 </odoo>

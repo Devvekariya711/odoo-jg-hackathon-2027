@@ -28,3 +28,5 @@ stay_scope,Boarding company,pashumitra.stay,,crud,"[('company_id','in',company_i
 care_user,Caretakers,pashumitra.care,group_pashumitra_user,cru,
 care_scope,Care company,pashumitra.care,,crud,"[('company_id','in',company_ids)]"
 manager_dashboard,Clinic dashboard,pashumitra.dashboard,group_pashumitra_manager,crud,
+usage_read,Package usage,pashumitra.benefit,account.group_account_invoice,r,
+usage_scope,Package company,pashumitra.benefit,,crud,"[('company_id','in',company_ids)]"

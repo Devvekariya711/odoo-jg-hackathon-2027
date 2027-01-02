@@ -32,6 +32,8 @@ class TestBilling(TransactionCase):
         self.assertEqual(bill.state, 'posted')
         self.assertEqual(bill.invoice_line_ids.filtered(lambda l: l.product_id == product).discount, 10)
         self.assertEqual(stay.balance, bill.amount_residual)
+        usage = self.env["pashumitra.benefit"].search([("service_line_id", "in", bill.invoice_line_ids.ids)])
+        self.assertEqual((usage.benefit, usage.discount), ("pharmacy", 10))
         self.assertEqual(product.qty_available, 1)
         with self.assertRaises(UserError):
             bill.button_draft()
@@ -95,3 +97,31 @@ class TestBilling(TransactionCase):
             bill.action_post()
         self.assertEqual(product.qty_available, 8)
         self.assertEqual(bill.state, 'draft')
+
+    def test_entitlements(self):
+        pet = self.env.ref('pashumitra_clinic.demo_pet_rocky')
+        tax = self.env['account.tax'].search([('company_id', '=', self.env.company.id),
+                                               ('type_tax_use', '=', 'sale')], limit=1)
+
+        def sell(items, date):
+            invoice = self.env['account.move'].create({
+                'move_type': 'out_invoice', 'partner_id': pet.owner_id.id, 'clinic_pet_id': pet.id,
+                'currency_id': self.env.ref('base.INR').id, 'invoice_date': date,
+                'invoice_line_ids': [Command.create({
+                    'product_id': self.env.ref('pashumitra_clinic.' + key + '_product').id,
+                    'quantity': 1, 'price_unit': 100, 'tax_ids': [Command.set(tax.ids)]}) for key in items]})
+            invoice.action_post()
+            return invoice
+
+        today = fields.Date.today()
+        start = today.replace(day=1) - timedelta(days=366)
+        purchase = sell(['annual', 'puppy'], start)
+        lines = ['core'] * 3 + ['deworm', 'checkup', 'checkup', 'bath', 'consult', 'consult', 'booster']
+        covered = sell(lines, start + timedelta(days=1))
+        self.assertEqual(covered.amount_total, 0)
+        self.assertEqual(len(self.env['pashumitra.benefit'].search([
+            ('plan_line_id', 'in', purchase.invoice_line_ids.ids)])), 10)
+        full = sell(['core', 'deworm', 'checkup', 'bath', 'consult', 'booster', 'groom'], today)
+        self.assertFalse(any(full.invoice_line_ids.mapped('discount')))
+        with self.assertRaises(UserError):
+            purchase.button_draft()
